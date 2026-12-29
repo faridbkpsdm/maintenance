@@ -28,6 +28,7 @@ Installer akan:
 - menyalin kode dan skrip installer ke `/srv/maintenance`;
 - menyimpan `.env` di `/srv/maintenance/.env`, serta SQLite, file upload, dan backup database di `/srv/maintenance/data/`;
 - menjalankan migrasi, mengumpulkan static files, memasang Nginx dan service systemd;
+- melayani file static langsung dari Nginx, mengaktifkan gzip untuk respons yang sesuai, dan memakai koneksi persisten ke Gunicorn;
 - menguji konfigurasi Nginx serta melakukan probe HTTP/HTTPS ke halaman maintenance.
 
 ### Pertanyaan interaktif installer
