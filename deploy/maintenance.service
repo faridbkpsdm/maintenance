@@ -1,0 +1,23 @@
+# Managed by the maintenance project deploy installer.
+[Unit]
+Description=Django Maintenance Website
+After=network.target
+
+[Service]
+Type=simple
+User=maintenance
+Group=maintenance
+WorkingDirectory=/opt/maintenance
+EnvironmentFile=/opt/maintenance/.env
+ExecStart=/opt/maintenance/.venv/bin/gunicorn --workers 3 --bind 127.0.0.1:8000 --access-logfile - --error-logfile - maintenance.wsgi:application
+Restart=on-failure
+RestartSec=5
+UMask=0027
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/maintenance
+
+[Install]
+WantedBy=multi-user.target

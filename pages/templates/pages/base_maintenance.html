@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>{{ site.app_name }} — Sedang Dalam Pemeliharaan | {{ site.organization }}</title>
+  {% if favicon_url %}
+  <link rel="icon" href="{{ favicon_url }}" />
+  {% else %}
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2306b6d4'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23fff' font-family='system-ui,sans-serif' font-weight='800' font-size='26'%3EBK%3C/text%3E%3C/svg%3E" />
+  {% endif %}
+  <style>
+    :root {
+      --bg-base: #1a2740;
+      --bg-gradient: linear-gradient(135deg, #162238 0%, #223557 52%, #2a416b 100%);
+      --bg-surface: rgba(33, 50, 82, 0.64);
+      --bg-surface-strong: rgba(30, 46, 76, 0.85);
+      --border-subtle: rgba(203, 213, 225, 0.22);
+      --border-glow: rgba(99, 102, 241, 0.48);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent-1: #22d3ee;
+      --accent-2: #60a5fa;
+      --accent-3: #a78bfa;
+      --accent-glow: rgba(34, 211, 238, 0.34);
+      --badge-bg: rgba(34, 211, 238, 0.18);
+      --badge-text: #a5f3fc;
+      --done-color: #34d399;
+    }
+
+    {% block theme_vars %}{% endblock %}
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      margin: 0;
+      box-sizing: border-box;
+      min-height: 100%;
+      background-color: var(--bg-base);
+      background-image: var(--bg-gradient);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    /* Lightweight GPU-friendly Ambient Background */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 14% 16%, var(--accent-glow), transparent 46%),
+        radial-gradient(circle at 86% 84%, rgba(96, 165, 250, 0.26), transparent 48%),
+        radial-gradient(circle at 52% 45%, rgba(255, 255, 255, 0.08), transparent 44%);
+    }
+
+    .grid-overlay {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, #000 35%, transparent 100%);
+    }
+
+    #particle-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.48;
+    }
+
+    /* Preview bar (only visible in preview mode) */
+    .preview-bar {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 24px;
+      background: rgba(2, 6, 23, 0.9);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 13px;
+    }
+
+    .preview-bar-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .preview-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      text-decoration: none;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .preview-pill:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+    }
+
+    /* Main Shell */
+    .page-wrapper {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      min-height: 100dvh;
+      width: 100%;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: clamp(10px, 1.6vh, 18px);
+      padding: clamp(10px, 1.6vh, 18px) clamp(14px, 2.2vw, 24px);
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 0;
+      animation: fadeUp 0.45s ease both;
+      flex-shrink: 0;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .brand-group.has-logo {
+      flex: 0 0 30%;
+      width: 30%;
+      min-width: 180px;
+      max-width: 360px;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      box-shadow: 0 8px 20px var(--accent-glow);
+      color: #fff;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.03em;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .brand-mark.has-logo {
+      width: 100%;
+      height: auto;
+      border-radius: 0;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      padding: 0;
+      overflow: visible;
+    }
+
+    .brand-logo {
+      width: 100%;
+      height: auto;
+      max-height: clamp(46px, 8.2vh, 96px);
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.2));
+    }
+
+    .topbar-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      text-align: right;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .app-title-right {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+    }
+
+    .domain-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      font-size: 12.5px;
+      color: var(--text-primary);
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent-1);
+      box-shadow: 0 0 0 0 var(--accent-glow);
+      animation: pulseDot 2s infinite;
+    }
+
+    /* Glass Main Grid */
+    .main-card {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: clamp(18px, 2.6vw, 32px);
+      align-items: center;
+      padding: clamp(16px, 2.5vh, 28px) clamp(20px, 2.8vw, 34px);
+      border-radius: 24px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      box-shadow:
+        0 24px 64px -18px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      overflow: hidden;
+      animation: fadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .main-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.18), transparent 40%, var(--border-glow));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: clamp(6px, 1vh, 12px);
+    }
+
+    .badge-gear {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      color: var(--accent-1);
+      transform-origin: center;
+      animation: gearStep 4.4s infinite;
+    }
+
+    .headline {
+      font-size: clamp(1.3rem, min(2.3vw, 3.6vh), 2.15rem);
+      font-weight: 800;
+      line-height: 1.14;
+      letter-spacing: -0.03em;
+      margin-bottom: clamp(6px, 1vh, 10px);
+      background: linear-gradient(135deg, #ffffff 30%, var(--badge-text) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .description {
+      font-size: clamp(12.5px, 1.5vh, 14.5px);
+      line-height: 1.48;
+      color: var(--text-secondary);
+      margin-bottom: clamp(8px, 1.4vh, 16px);
+      max-width: 58ch;
+    }
+
+    /* Countdown & Progress */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-bottom: clamp(8px, 1.4vh, 14px);
+    }
+
+    .telemetry-box {
+      padding: clamp(9px, 1.3vh, 13px) 14px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, background 0.24s ease, box-shadow 0.24s ease;
+    }
+
+    .telemetry-box:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-glow);
+      background: rgba(15, 23, 42, 0.48);
+      box-shadow: 0 12px 28px -10px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .telemetry-label {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .countdown-digits {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 5px;
+    }
+
+    .cd-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 30px;
+    }
+
+    .cd-val {
+      font-size: clamp(16px, 2.2vh, 20px);
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.1;
+    }
+
+    .cd-lbl {
+      font-size: 9.5px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .cd-sep {
+      font-size: 18px;
+      color: var(--accent-1);
+      font-weight: 700;
+    }
+
+    .target-date-note {
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: var(--badge-text);
+      opacity: 0.92;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin-top: 10px;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: {{ progress }}%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+      position: relative;
+      transition: width 0.8s ease;
+    }
+
+    .progress-fill::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+      animation: shimmer 2.4s infinite;
+    }
+
+    /* Steps Pipeline */
+    .steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(5px, 0.7vh, 8px);
+      margin-bottom: clamp(10px, 1.5vh, 16px);
+    }
+
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: clamp(5px, 0.85vh, 8px) 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: clamp(12px, 1.45vh, 13px);
+      line-height: 1.28;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .step-item:hover {
+      transform: translateX(6px);
+      border-color: var(--border-glow);
+      background: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 8px 22px -10px var(--accent-glow);
+    }
+
+    .step-item.active {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: var(--border-glow);
+    }
+
+    .step-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 700;
+      transition: transform 0.22s ease;
+    }
+
+    .step-item:hover .step-icon {
+      transform: scale(1.14);
+    }
+
+    .step-item.done .step-icon {
+      background: rgba(16, 185, 129, 0.18);
+      color: var(--done-color);
+    }
+
+    .step-item.active .step-icon {
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      animation: pulseDot 1.8s infinite;
+    }
+
+    .step-item.pending .step-icon {
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text-muted);
+    }
+
+    .step-item.done .step-label { color: var(--text-secondary); }
+    .step-item.active .step-label { color: var(--text-primary); font-weight: 600; }
+    .step-item.pending .step-label { color: var(--text-muted); }
+
+    /* Actions */
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: clamp(9px, 1.3vh, 12px) 18px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      box-shadow: 0 10px 24px -6px var(--accent-glow);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px -4px var(--accent-glow);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: clamp(9px, 1.3vh, 12px) 16px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .status-feedback {
+      font-size: 12px;
+      color: var(--badge-text);
+      margin-top: 6px;
+    }
+
+    .status-feedback:empty {
+      display: none;
+    }
+
+    /* Visual / Animated Illustration Stage */
+    .visual-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(14px, 2.2vh, 22px);
+      border-radius: 22px;
+      background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.1), rgba(15, 23, 42, 0.4));
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      min-height: clamp(240px, 40vh, 360px);
+      transition: transform 0.25s ease-out;
+    }
+
+    .visual-stage > svg {
+      width: 100%;
+      max-width: 380px;
+      max-height: clamp(190px, 36vh, 310px);
+      height: auto;
+      overflow: visible;
+    }
+
+    .stage-caption {
+      margin-top: clamp(8px, 1.3vh, 14px);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.56);
+      border: 1px solid var(--border-subtle);
+      font-size: 11px;
+      color: var(--text-secondary);
+      letter-spacing: 0.04em;
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+      animation: fadeUp 0.65s ease both;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulseDot {
+      0% { box-shadow: 0 0 0 0 var(--accent-glow); }
+      70% { box-shadow: 0 0 0 9px rgba(0, 0, 0, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(0, 0, 0, 0); }
+    }
+
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes gearStep {
+      0%   { transform: rotate(0deg); animation-timing-function: ease-in; }
+      28%  { transform: rotate(65deg); animation-timing-function: cubic-bezier(0.25, 0.9, 0.3, 1); }
+      56%  { transform: rotate(315deg); animation-timing-function: ease-out; }
+      74%  { transform: rotate(360deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .spin {
+      animation: spinSlow 1s linear infinite;
+    }
+
+    {% block extra_css %}{% endblock %}
+
+    @media (min-width: 961px) and (min-height: 620px) {
+      body {
+        height: 100vh;
+        height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .preview-bar {
+        padding: 6px 20px;
+        font-size: 12px;
+        flex-shrink: 0;
+      }
+      .page-wrapper {
+        flex: 1 1 auto;
+        min-height: 0;
+      }
+    }
+
+    @media (max-width: 960px) {
+      .main-card {
+        grid-template-columns: 1fr;
+        padding: 20px 18px;
+        gap: 18px;
+      }
+      .visual-stage {
+        min-height: 220px;
+        order: -1;
+      }
+      .visual-stage > svg {
+        max-height: 210px;
+      }
+      .brand-group.has-logo {
+        flex: 0 0 46%;
+        width: 46%;
+        min-width: 150px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .brand-group.has-logo {
+        flex: 0 0 auto;
+        width: 60%;
+        max-width: 240px;
+      }
+      .topbar-right {
+        align-items: flex-start;
+        text-align: left;
+        margin-left: 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body{% if is_preview %} class="has-preview-bar"{% endif %}>
+  <div class="ambient-bg">
+    <div class="grid-overlay"></div>
+    <canvas id="particle-canvas"></canvas>
+  </div>
+
+  {% if is_preview %}
+  <div class="preview-bar">
+    <div>
+      <strong>Mode Preview Lokal</strong> — Menampilkan tema <span class="mono">{{ site.theme }}</span> untuk <span class="mono">{{ display_domain }}</span>
+    </div>
+    <div class="preview-bar-links">
+      <a class="preview-pill" href="/__preview__/webinar/">Preview Webinar</a>
+      <a class="preview-pill" href="/__preview__/mutasi/">Preview Mutasi</a>
+      <a class="preview-pill" href="/__hub__/">Command Hub</a>
+      <a class="preview-pill" href="/admin/pages/maintenancesite/">Kelola di Admin</a>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="page-wrapper">
+    <header class="topbar">
+      <div class="brand-group{% if logo_url %} has-logo{% endif %}">
+        <div class="brand-mark{% if logo_url %} has-logo{% endif %}">
+          {% if logo_url %}
+          <img src="{{ logo_url }}" alt="Logo {{ site.organization }}" class="brand-logo" decoding="async" />
+          {% else %}
+          BK
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="app-title-right">{{ site.app_name }}</div>
+        <div class="domain-chip mono">
+          <span class="live-dot"></span>
+          <span>{{ display_domain }}</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-card">
+      <section class="content-col">
+        <div class="status-badge">
+          <svg class="badge-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          <span>{{ site.badge_text }}</span>
+        </div>
+
+        <h1 class="headline">{{ site.headline }}</h1>
+        <p class="description">{{ site.description }}</p>
+
+        <div class="telemetry-grid">
+          <div class="telemetry-box">
+            <div class="telemetry-label">
+              <span>Progres Pemeliharaan</span>
+              <span class="mono" style="color: var(--badge-text);">{{ progress }}%</span>
+            </div>
+            <div style="font-size: 13px; color: var(--text-secondary);">
+              {% if progress >= 85 %}Tahap finalisasi &amp; verifikasi{% elif progress >= 50 %}Sinkronisasi &amp; optimalisasi inti{% else %}Persiapan &amp; pencadangan sistem{% endif %}
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill"></div>
+            </div>
+          </div>
+
+          <div class="telemetry-box">
+            <div class="telemetry-label">
+              <span>Estimasi Aktif Kembali</span>
+              <span class="mono">WIB</span>
+            </div>
+            <div id="countdown-wrapper" data-target="{{ estimated_iso }}">
+              <div class="countdown-digits" id="countdown-digits" style="display: none;">
+                <div class="cd-unit" id="unit-years" style="display: none;">
+                  <span class="cd-val mono" id="cd-years">0</span>
+                  <span class="cd-lbl">Thn</span>
+                </div>
+                <span class="cd-sep" id="sep-years" style="display: none;">:</span>
+                <div class="cd-unit" id="unit-months" style="display: none;">
+                  <span class="cd-val mono" id="cd-months">0</span>
+                  <span class="cd-lbl">Bln</span>
+                </div>
+                <span class="cd-sep" id="sep-months" style="display: none;">:</span>
+                <div class="cd-unit" id="unit-days" style="display: none;">
+                  <span class="cd-val mono" id="cd-days">0</span>
+                  <span class="cd-lbl">Hari</span>
+                </div>
+                <span class="cd-sep" id="sep-days" style="display: none;">:</span>
+                <div class="cd-unit">
+                  <span class="cd-val mono" id="cd-hours">00</span>
+                  <span class="cd-lbl">Jam</span>
+                </div>
+                <span class="cd-sep">:</span>
+                <div class="cd-unit">
+                  <span class="cd-val mono" id="cd-mins">00</span>
+                  <span class="cd-lbl">Mnt</span>
+                </div>
+                <span class="cd-sep">:</span>
+                <div class="cd-unit">
+                  <span class="cd-val mono" id="cd-secs">00</span>
+                  <span class="cd-lbl">Dtk</span>
+                </div>
+              </div>
+              <div id="countdown-fallback" style="font-size: 13.5px; color: var(--text-primary); font-weight: 600; padding-top: 4px;">
+                {{ site.estimated_label }}
+              </div>
+              {% if estimated_target_text %}
+              <div class="target-date-note mono" id="target-date-note">
+                Target: {{ estimated_target_text }}
+              </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        {% if steps %}
+        <div class="steps-list">
+          {% for step in steps %}
+          <div class="step-item {{ step.status }}">
+            <span class="step-icon">
+              {% if step.status == 'done' %}✓{% elif step.status == 'active' %}●{% else %}○{% endif %}
+            </span>
+            <span class="step-label">{{ step.label }}</span>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="actions-row">
+          <button type="button" class="btn-primary" id="check-status-btn">
+            <svg id="refresh-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+              <polyline points="21 3 21 9 15 9" />
+            </svg>
+            <span>Cek Ketersediaan Layanan</span>
+          </button>
+
+          {% if site.contact_url %}
+          <a class="btn-secondary" href="{{ site.contact_url }}" target="_blank" rel="noopener noreferrer">
+            <span>{{ site.contact_label }}</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 17L17 7" />
+              <path d="M7 7h10v10" />
+            </svg>
+          </a>
+          {% endif %}
+        </div>
+        <div class="status-feedback" id="status-feedback"></div>
+      </section>
+
+      <section class="visual-stage" id="visual-stage">
+        {% block animated_illustration %}{% endblock %}
+        <div class="stage-caption mono">
+          <span class="live-dot"></span>
+          <span>{% block stage_caption %}SYSTEM UPGRADE IN PROGRESS{% endblock %}</span>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div>&copy; {% now "Y" %} {{ site.organization }}. Seluruh data &amp; berkas pengguna tetap aman.</div>
+      <div class="mono">HTTP {{ site.http_status }} • <span id="live-footer-clock" data-server-iso="{{ server_time.isoformat }}">{{ server_time|date:"d M Y H:i:s" }} WIB</span></div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      // 0. Realtime Footer Clock (WIB / UTC+7 synced with server time)
+      const clockEl = document.getElementById('live-footer-clock');
+      if (clockEl) {
+        const monthsId = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        const serverIso = clockEl.dataset.serverIso;
+        const serverMs = serverIso ? new Date(serverIso).getTime() : NaN;
+        const offsetMs = Number.isNaN(serverMs) ? 0 : serverMs - Date.now();
+        const renderClock = () => {
+          const wib = new Date(Date.now() + offsetMs + 7 * 3600000);
+          const dd = String(wib.getUTCDate()).padStart(2, '0');
+          const mon = monthsId[wib.getUTCMonth()];
+          const yyyy = wib.getUTCFullYear();
+          const hh = String(wib.getUTCHours()).padStart(2, '0');
+          const mm = String(wib.getUTCMinutes()).padStart(2, '0');
+          const ss = String(wib.getUTCSeconds()).padStart(2, '0');
+          clockEl.textContent = `${dd} ${mon} ${yyyy} ${hh}:${mm}:${ss} WIB`;
+        };
+        renderClock();
+        setInterval(renderClock, 1000);
+      }
+
+      // 1. Calendar-aware Countdown Timer (Years, Months, Days, Hours, Minutes, Seconds)
+      const wrapper = document.getElementById('countdown-wrapper');
+      const targetIso = wrapper ? wrapper.dataset.target : '';
+      const digitsEl = document.getElementById('countdown-digits');
+      const fallbackEl = document.getElementById('countdown-fallback');
+      const targetNoteEl = document.getElementById('target-date-note');
+
+      const unitYears = document.getElementById('unit-years');
+      const sepYears = document.getElementById('sep-years');
+      const unitMonths = document.getElementById('unit-months');
+      const sepMonths = document.getElementById('sep-months');
+      const unitDays = document.getElementById('unit-days');
+      const sepDays = document.getElementById('sep-days');
+
+      const yearsEl = document.getElementById('cd-years');
+      const monthsEl = document.getElementById('cd-months');
+      const daysEl = document.getElementById('cd-days');
+      const hoursEl = document.getElementById('cd-hours');
+      const minsEl = document.getElementById('cd-mins');
+      const secsEl = document.getElementById('cd-secs');
+
+      function computeCalendarDiff(nowDate, endDate) {
+        let cursor = new Date(nowDate.getTime());
+        let years = 0;
+        while (true) {
+          const next = new Date(cursor.getTime());
+          next.setFullYear(next.getFullYear() + 1);
+          if (next <= endDate) {
+            cursor = next;
+            years++;
+          } else {
+            break;
+          }
+        }
+
+        let months = 0;
+        while (true) {
+          const next = new Date(cursor.getTime());
+          next.setMonth(next.getMonth() + 1);
+          if (next <= endDate) {
+            cursor = next;
+            months++;
+          } else {
+            break;
+          }
+        }
+
+        let diffMs = endDate.getTime() - cursor.getTime();
+        const dayMs = 86400000;
+        const days = Math.floor(diffMs / dayMs);
+        diffMs %= dayMs;
+        const hours = Math.floor(diffMs / 3600000);
+        diffMs %= 3600000;
+        const minutes = Math.floor(diffMs / 60000);
+        const seconds = Math.floor((diffMs % 60000) / 1000);
+        return { years, months, days, hours, minutes, seconds };
+      }
+
+      if (targetIso) {
+        const endDate = new Date(targetIso);
+        const endMs = endDate.getTime();
+        const tick = () => {
+          const nowDate = new Date();
+          const diff = endMs - nowDate.getTime();
+          if (Number.isNaN(endMs) || diff <= 0) {
+            digitsEl.style.display = 'none';
+            fallbackEl.style.display = 'block';
+            if (targetNoteEl) targetNoteEl.style.display = 'none';
+            return false;
+          }
+
+          const p = computeCalendarDiff(nowDate, endDate);
+          const showYears = p.years > 0;
+          const showMonths = showYears || p.months > 0;
+          const showDays = showMonths || p.days > 0;
+
+          unitYears.style.display = showYears ? 'flex' : 'none';
+          sepYears.style.display = showYears ? 'inline' : 'none';
+          unitMonths.style.display = showMonths ? 'flex' : 'none';
+          sepMonths.style.display = showMonths ? 'inline' : 'none';
+          unitDays.style.display = showDays ? 'flex' : 'none';
+          sepDays.style.display = showDays ? 'inline' : 'none';
+
+          yearsEl.textContent = String(p.years);
+          monthsEl.textContent = String(p.months);
+          daysEl.textContent = String(p.days);
+          hoursEl.textContent = String(p.hours).padStart(2, '0');
+          minsEl.textContent = String(p.minutes).padStart(2, '0');
+          secsEl.textContent = String(p.seconds).padStart(2, '0');
+
+          digitsEl.style.display = 'flex';
+          fallbackEl.style.display = 'none';
+          return true;
+        };
+        if (tick()) {
+          setInterval(tick, 1000);
+        }
+      }
+
+      // 2. Interactive Service Availability Check
+      const checkBtn = document.getElementById('check-status-btn');
+      const iconEl = document.getElementById('refresh-icon');
+      const feedbackEl = document.getElementById('status-feedback');
+      if (checkBtn) {
+        checkBtn.addEventListener('click', async () => {
+          iconEl.classList.add('spin');
+          checkBtn.disabled = true;
+          feedbackEl.textContent = 'Memeriksa status layanan terkini...';
+          try {
+            const res = await fetch('/__health__/?t=' + Date.now(), { cache: 'no-store' });
+            if (res.ok) {
+              const data = await res.json();
+              if (data.status === 'maintenance') {
+                feedbackEl.textContent = 'Pemeliharaan masih berlangsung. Kami akan segera kembali online.';
+              } else {
+                feedbackEl.textContent = 'Layanan sudah kembali normal! Memuat ulang halaman...';
+                setTimeout(() => window.location.reload(), 900);
+              }
+            } else {
+              feedbackEl.textContent = 'Layanan sedang dalam proses pemeliharaan. Silakan coba beberapa saat lagi.';
+            }
+          } catch (err) {
+            feedbackEl.textContent = 'Server sedang melakukan restart modul. Coba lagi sebentar lagi.';
+          } finally {
+            setTimeout(() => {
+              iconEl.classList.remove('spin');
+              checkBtn.disabled = false;
+            }, 500);
+          }
+        });
+      }
+
+      // 3. Subtle 3D Parallax on Visual Stage
+      const stage = document.getElementById('visual-stage');
+      if (stage && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+        stage.addEventListener('mousemove', (e) => {
+          const rect = stage.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width - 0.5;
+          const y = (e.clientY - rect.top) / rect.height - 0.5;
+          stage.style.transform = `perspective(900px) rotateY(${x * 4}deg) rotateX(${-y * 4}deg)`;
+        });
+        stage.addEventListener('mouseleave', () => {
+          stage.style.transform = 'perspective(900px) rotateY(0deg) rotateX(0deg)';
+        });
+      }
+
+      // 4. Lightweight Ambient Particle Constellation (pauses when tab hidden)
+      const canvas = document.getElementById('particle-canvas');
+      if (canvas && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+        const ctx = canvas.getContext('2d');
+        const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent-1').trim() || '#06b6d4';
+        let w = (canvas.width = window.innerWidth);
+        let h = (canvas.height = window.innerHeight);
+        const count = Math.min(24, Math.max(10, Math.floor((w * h) / 48000)));
+        const pts = Array.from({ length: count }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          vx: (Math.random() - 0.5) * 0.3,
+          vy: (Math.random() - 0.5) * 0.3,
+          r: Math.random() * 1.6 + 0.8,
+        }));
+
+        window.addEventListener('resize', () => {
+          w = canvas.width = window.innerWidth;
+          h = canvas.height = window.innerHeight;
+        });
+
+        const draw = () => {
+          if (!document.hidden) {
+            ctx.clearRect(0, 0, w, h);
+            for (let i = 0; i < pts.length; i++) {
+              const p = pts[i];
+              p.x += p.vx;
+              p.y += p.vy;
+              if (p.x < 0 || p.x > w) p.vx *= -1;
+              if (p.y < 0 || p.y > h) p.vy *= -1;
+
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+              ctx.fillStyle = accent;
+              ctx.globalAlpha = 0.5;
+              ctx.fill();
+
+              for (let j = i + 1; j < pts.length; j++) {
+                const q = pts[j];
+                const dist = Math.hypot(p.x - q.x, p.y - q.y);
+                if (dist < 120) {
+                  ctx.beginPath();
+                  ctx.moveTo(p.x, p.y);
+                  ctx.lineTo(q.x, q.y);
+                  ctx.strokeStyle = accent;
+                  ctx.globalAlpha = (1 - dist / 120) * 0.16;
+                  ctx.lineWidth = 1;
+                  ctx.stroke();
+                }
+              }
+            }
+          }
+          requestAnimationFrame(draw);
+        };
+        draw();
+      }
+    })();
+  </script>
+</body>
+</html>

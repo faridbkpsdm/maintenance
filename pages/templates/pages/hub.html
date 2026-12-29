@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maintenance Command Hub — BKPSDM Pamekasan</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: #070b18;
+      color: #f8fafc;
+      font-family: 'Plus Jakarta Sans', 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      padding: 36px 20px 48px;
+    }
+    .mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, Consolas, monospace; }
+    .container { max-width: 1120px; margin: 0 auto; }
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 32px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .title { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+    .subtitle { color: #94a3b8; font-size: 14px; margin-top: 4px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13.5px;
+      transition: all 0.2s ease;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #06b6d4, #6366f1);
+      color: #fff;
+    }
+    .btn-primary:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn-outline {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: #e2e8f0;
+    }
+    .btn-outline:hover { background: rgba(255,255,255,0.1); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+    .card {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 20px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .badge-webinar { background: rgba(6, 182, 212, 0.15); color: #67e8f9; }
+    .badge-mutasi { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; }
+    .badge-system { background: rgba(56, 189, 248, 0.15); color: #7dd3fc; }
+    .card h3 { font-size: 18px; font-weight: 700; margin-top: 8px; }
+    .domain-txt { font-size: 13px; color: #38bdf8; margin-top: 4px; }
+    .desc { font-size: 13.5px; color: #94a3b8; line-height: 1.55; }
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #cbd5e1;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(2, 6, 23, 0.5);
+    }
+    .card-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .panel {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .panel h2 { font-size: 17px; font-weight: 700; margin-bottom: 10px; }
+    .diag-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .diag-item {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(2, 6, 23, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      font-size: 12.5px;
+    }
+    .diag-label { color: #64748b; font-size: 11px; text-transform: uppercase; margin-bottom: 4px; }
+    pre {
+      background: #020617;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 12px;
+      padding: 16px;
+      overflow-x: auto;
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: #e2e8f0;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1 class="title">Maintenance Command Hub</h1>
+        <p class="subtitle">Multi-Domain Reverse Proxy Maintenance Manager — BKPSDM Kabupaten Pamekasan</p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a class="btn btn-primary" href="/admin/pages/maintenancesite/">Kelola Domain (/admin/)</a>
+      </div>
+    </div>
+
+    <div class="grid">
+      {% for site in sites %}
+      <div class="card">
+        <div>
+          <span class="badge badge-{{ site.theme }}">Tema: {{ site.theme }}</span>
+          <h3>{{ site.app_name }}</h3>
+          <div class="domain-txt mono">{{ site.domain }}</div>
+          <p class="desc" style="margin-top:10px;">{{ site.description|truncatewords:22 }}</p>
+        </div>
+        <div>
+          <div class="meta-row mono" style="margin-bottom:14px;">
+            <span>Progres: {{ site.clean_progress }}%</span>
+            <span>HTTP: {{ site.http_status }}</span>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="/__preview__/{{ site.slug }}/">Preview Animasi</a>
+            <a class="btn btn-outline" href="/?domain={{ site.domain }}">Test Host Query</a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="panel">
+      <h2>Diagnostik Header Proxy Saat Ini</h2>
+      <p class="desc">Pastikan server utama dan Laragon meneruskan header <span class="mono">Host</span> atau <span class="mono">X-Forwarded-Host</span> agar halaman maintenance otomatis menyesuaikan domain yang diakses.</p>
+      <div class="diag-grid mono">
+        <div class="diag-item">
+          <div class="diag-label">Effective Host</div>
+          <div>{{ detected_host }}</div>
+        </div>
+        <div class="diag-item">
+          <div class="diag-label">HTTP_HOST</div>
+          <div>{{ raw_http_host }}</div>
+        </div>
+        <div class="diag-item">
+          <div class="diag-label">X-Forwarded-Host</div>
+          <div>{{ raw_forwarded_host }}</div>
+        </div>
+        <div class="diag-item">
+          <div class="diag-label">X-Forwarded-For</div>
+          <div>{{ raw_forwarded_for }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Contoh Konfigurasi Proxy Pass (Server Utama &rarr; Laragon Windows &rarr; Django)</h2>
+      <p class="desc" style="margin-bottom:12px;">1. Pada Nginx Server Utama (arahkan ke IP lokal Windows Laragon Anda):</p>
+      <pre class="mono">server {
+    listen 80;
+    server_name webinar.bkpsdmpamekasan.id mutasi.bkpsdmpamekasan.id;
+
+    location / {
+        proxy_pass http://IP_LOKAL_LARAGON:80;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}</pre>
+      <p class="desc" style="margin-top:16px; margin-bottom:12px;">2. Pada Laragon Windows (Apache VirtualHost atau Nginx Laragon) yang meneruskan ke Django (<span class="mono">127.0.0.1:8000</span>):</p>
+      <pre class="mono"># Jika Laragon menggunakan Apache (aktifkan mod_proxy &amp; mod_proxy_http):
+&lt;VirtualHost *:80&gt;
+    ServerName webinar.bkpsdmpamekasan.id
+    ServerAlias mutasi.bkpsdmpamekasan.id
+    ProxyPreserveHost On
+    ProxyPass / http://127.0.0.1:8000/
+    ProxyPassReverse / http://127.0.0.1:8000/
+&lt;/VirtualHost&gt;
+
+# Atau jika Laragon menggunakan Nginx:
+server {
+    listen 80;
+    server_name webinar.bkpsdmpamekasan.id mutasi.bkpsdmpamekasan.id;
+
+    location / {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}</pre>
+    </div>
+  </div>
+</body>
+</html>

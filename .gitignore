@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+db.sqlite3
+db.sqlite3-*
+db.sqlite3.*
+staticfiles/
+media/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.github/modernize/.runtime/

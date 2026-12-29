@@ -1,0 +1,178 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+  body.login {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.25), transparent 45%),
+      radial-gradient(circle at 85% 80%, rgba(99, 102, 241, 0.22), transparent 45%),
+      #f1f5f9 !important;
+  }
+
+  body.login #header {
+    display: none;
+  }
+
+  body.login #container {
+    background: transparent !important;
+    border: none !important;
+    width: 100% !important;
+    max-width: 420px !important;
+    margin: auto !important;
+    padding: 20px !important;
+    box-shadow: none !important;
+  }
+
+  body.login #content {
+    padding: 32px 28px !important;
+    background: rgba(255, 255, 255, 0.92) !important;
+    backdrop-filter: blur(16px);
+    border: 1px solid #e2e8f0;
+    border-radius: 22px;
+    box-shadow: 0 24px 60px -18px rgba(15, 23, 42, 0.14);
+  }
+
+  .login-brand-header {
+    text-align: center;
+    margin-bottom: 22px;
+  }
+
+  .login-brand-icon {
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 12px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #0284c7, #4f46e5);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 18px;
+    box-shadow: 0 10px 24px -6px rgba(2, 132, 199, 0.45);
+  }
+
+  .login-brand-header h2 {
+    margin: 0 0 4px;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.02em;
+  }
+
+  .login-brand-header p {
+    margin: 0;
+    font-size: 13px;
+    color: #64748b;
+  }
+
+  body.login .form-row {
+    padding: 0 0 14px 0 !important;
+    border: none !important;
+  }
+
+  body.login .form-row label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 6px;
+  }
+
+  body.login .form-row input {
+    width: 100% !important;
+    box-sizing: border-box;
+    padding: 10px 12px !important;
+  }
+
+  body.login .submit-row {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 8px 0 0 0 !important;
+    margin: 0 !important;
+    text-align: center;
+  }
+
+  body.login .submit-row input {
+    width: 100%;
+    padding: 11px 16px !important;
+    font-size: 14px !important;
+    background: linear-gradient(135deg, #0284c7, #4f46e5) !important;
+    color: #ffffff !important;
+    box-shadow: 0 10px 22px -6px rgba(2, 132, 199, 0.45) !important;
+  }
+
+  @media (max-width: 480px) {
+    body.login #container {
+      padding: 12px !important;
+    }
+    body.login #content {
+      padding: 24px 18px !important;
+      border-radius: 18px;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block bodyclass %}{{ block.super }} login{% endblock %}
+{% block usertools %}{% endblock %}
+{% block nav-global %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+
+{% block content %}
+<div class="login-brand-header">
+  <div class="login-brand-icon">BK</div>
+  <h2>BKPSDM Maintenance</h2>
+  <p>Masuk ke panel kontrol administrator</p>
+</div>
+
+{% if form.errors and not form.non_field_errors %}
+<p class="errornote">
+  {% blocktranslate count counter=form.errors.items|length %}Please correct the error below.{% plural %}Please correct the errors below.{% endblocktranslate %}
+</p>
+{% endif %}
+
+{% if form.non_field_errors %}
+{% for error in form.non_field_errors %}
+<p class="errornote">{{ error }}</p>
+{% endfor %}
+{% endif %}
+
+<div id="content-main">
+  {% if user.is_authenticated %}
+  <p class="errornote">
+    {% blocktranslate trimmed %}
+      You are authenticated as {{ username }}, but are not authorized to access this page.
+    {% endblocktranslate %}
+  </p>
+  {% endif %}
+
+  <form action="{{ app_path }}" method="post" id="login-form">{% csrf_token %}
+    <div class="form-row">
+      {{ form.username.errors }}
+      {{ form.username.label_tag }} {{ form.username }}
+    </div>
+    <div class="form-row">
+      {{ form.password.errors }}
+      {{ form.password.label_tag }} {{ form.password }}
+      <input type="hidden" name="next" value="{{ next }}">
+    </div>
+    {% url 'admin_password_reset' as password_reset_url %}
+    {% if password_reset_url %}
+    <div class="password-reset-link" style="margin-bottom:12px;font-size:12.5px;">
+      <a href="{{ password_reset_url }}">{% translate 'Forgotten your password or username?' %}</a>
+    </div>
+    {% endif %}
+    <div class="submit-row">
+      <input type="submit" value="{% translate 'Log in' %}">
+    </div>
+  </form>
+</div>
+{% endblock %}

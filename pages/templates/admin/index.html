@@ -1,0 +1,380 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static admin_dashboard_tags %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+  .dash-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+
+  .dash-kpi-card {
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 16px 18px;
+    box-shadow: 0 10px 26px -14px rgba(15, 23, 42, 0.1);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .dash-kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 30px -12px rgba(2, 132, 199, 0.18);
+  }
+
+  .dash-kpi-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748b;
+  }
+
+  .dash-kpi-value {
+    font-size: 1.75rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: #0f172a;
+    line-height: 1.1;
+  }
+
+  .dash-kpi-sub {
+    font-size: 12px;
+    color: #475569;
+  }
+
+  .dash-quick-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .dash-quick-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .dash-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 16px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #0284c7, #4f46e5);
+    color: #ffffff !important;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none !important;
+    box-shadow: 0 8px 18px -6px rgba(2, 132, 199, 0.45);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .dash-btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 22px -6px rgba(2, 132, 199, 0.55);
+  }
+
+  .dash-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 15px;
+    border-radius: 10px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #0f172a !important;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none !important;
+    transition: background 0.18s ease, border-color 0.18s ease;
+  }
+
+  .dash-btn-secondary:hover {
+    background: #f8fafc;
+    border-color: #0284c7;
+  }
+
+  .dash-sites-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .dash-site-card {
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 15px 16px;
+    box-shadow: 0 10px 26px -14px rgba(15, 23, 42, 0.1);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+
+  .dash-site-card:hover {
+    transform: translateY(-2px);
+    border-color: #38bdf8;
+  }
+
+  .dash-site-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .dash-site-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0;
+  }
+
+  .dash-site-domain {
+    font-size: 11.5px;
+    color: #64748b;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    word-break: break-all;
+  }
+
+  .dash-status-pill {
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .dash-status-pill.active {
+    background: #dcfce7;
+    color: #15803d;
+  }
+
+  .dash-status-pill.inactive {
+    background: #f1f5f9;
+    color: #64748b;
+  }
+
+  .dash-progress-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dash-progress-track {
+    flex: 1;
+    height: 7px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    overflow: hidden;
+  }
+
+  .dash-progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #0284c7, #4f46e5);
+  }
+
+  .dash-site-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 6px;
+    border-top: 1px solid #f1f5f9;
+    font-size: 12px;
+  }
+
+  .dash-site-links {
+    display: flex;
+    gap: 10px;
+  }
+
+  .dash-site-links a {
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  /* Responsive 2-column grid for App List + Recent Actions */
+  .dash-bottom-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 20px;
+    align-items: start;
+  }
+
+  .dash-bottom-grid #content-main,
+  .dash-bottom-grid #content-related {
+    float: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+  }
+
+  .dash-bottom-grid #content-related .module {
+    padding-bottom: 10px;
+  }
+
+  .dash-bottom-grid #content-related h3 {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748b;
+    padding: 10px 16px 4px;
+    margin: 0;
+  }
+
+  .dash-bottom-grid .actionlist {
+    margin: 0;
+    padding: 6px 16px 12px;
+    list-style: none;
+  }
+
+  .dash-bottom-grid .actionlist li {
+    padding: 7px 0 7px 20px;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 12.5px;
+    line-height: 1.35;
+  }
+
+  .dash-bottom-grid .actionlist li:last-child {
+    border-bottom: none;
+  }
+
+  @media (max-width: 1024px) {
+    .dash-bottom-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .dash-quick-actions {
+      width: 100%;
+    }
+    .dash-btn-primary,
+    .dash-btn-secondary {
+      flex: 1 1 auto;
+      justify-content: center;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block coltype %}flex{% endblock %}
+{% block bodyclass %}{{ block.super }} dashboard{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+
+{% block content %}
+{% get_maintenance_stats as mstats %}
+
+<div class="dash-quick-bar">
+  <div>
+    <p style="margin:0;color:#475569;font-size:13.5px;">Pantau status halaman pemeliharaan, progres pengerjaan, dan pratinjau tema secara cepat.</p>
+  </div>
+  <div class="dash-quick-actions">
+    <a href="{% url 'admin:pages_maintenancesite_add' %}" class="dash-btn-primary">+ Tambah Situs</a>
+    <a href="{% url 'admin:pages_maintenancesite_changelist' %}" class="dash-btn-secondary">Kelola Semua Situs</a>
+    <a href="/__hub__/" target="_blank" rel="noopener noreferrer" class="dash-btn-secondary">Buka Command Hub ↗</a>
+  </div>
+</div>
+
+<div class="dash-kpi-grid">
+  <div class="dash-kpi-card">
+    <span class="dash-kpi-label">Total Situs</span>
+    <span class="dash-kpi-value">{{ mstats.total }}</span>
+    <span class="dash-kpi-sub">Domain terdaftar di sistem</span>
+  </div>
+  <div class="dash-kpi-card">
+    <span class="dash-kpi-label">Situs Aktif</span>
+    <span class="dash-kpi-value" style="color:#059669;">{{ mstats.active }}</span>
+    <span class="dash-kpi-sub">{{ mstats.inactive }} situs dalam mode nonaktif</span>
+  </div>
+  <div class="dash-kpi-card">
+    <span class="dash-kpi-label">Rata-rata Progres</span>
+    <span class="dash-kpi-value" style="color:#0284c7;">{{ mstats.avg_progress }}%</span>
+    <span class="dash-kpi-sub">Akumulasi progres pemeliharaan</span>
+  </div>
+</div>
+
+{% if mstats.sites %}
+<div class="dash-sites-grid">
+  {% for site in mstats.sites %}
+  <div class="dash-site-card">
+    <div class="dash-site-head">
+      <div>
+        <h3 class="dash-site-title">{{ site.app_name }}</h3>
+        <div class="dash-site-domain">{{ site.domain }}</div>
+      </div>
+      <span class="dash-status-pill {% if site.is_active %}active{% else %}inactive{% endif %}">
+        {% if site.is_active %}Aktif{% else %}Nonaktif{% endif %}
+      </span>
+    </div>
+    <div class="dash-progress-row">
+      <div class="dash-progress-track">
+        <div class="dash-progress-fill" style="width: {{ site.clean_progress }}%;"></div>
+      </div>
+      <span style="font-size:11.5px;font-weight:700;color:#334155;">{{ site.clean_progress }}%</span>
+    </div>
+    <div class="dash-site-foot">
+      <span style="color:#64748b;font-size:11.5px;text-transform:uppercase;font-weight:700;">Tema: {{ site.theme }}</span>
+      <div class="dash-site-links">
+        <a href="/__preview__/{{ site.slug }}/" target="_blank" rel="noopener noreferrer">Preview ↗</a>
+        <a href="{% url 'admin:pages_maintenancesite_change' site.id %}">Edit</a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="dash-bottom-grid">
+  <div id="content-main">
+    {% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}
+  </div>
+
+  <div id="content-related">
+    <div class="module" id="recent-actions-module">
+      <h2>{% translate 'Recent actions' %}</h2>
+      <h3>{% translate 'My actions' %}</h3>
+      {% load log %}
+      {% get_admin_log 10 as admin_log for_user user %}
+      {% if not admin_log %}
+      <p style="padding:12px 16px;color:#64748b;margin:0;">{% translate 'None available' %}</p>
+      {% else %}
+      <ul class="actionlist">
+      {% for entry in admin_log %}
+      <li class="{% if entry.is_addition %}addlink{% endif %}{% if entry.is_change %}changelink{% endif %}{% if entry.is_deletion %}deletelink{% endif %}">
+        <span class="visually-hidden">{% if entry.is_addition %}{% translate 'Added:' %}{% elif entry.is_change %}{% translate 'Changed:' %}{% elif entry.is_deletion %}{% translate 'Deleted:' %}{% endif %}</span>
+        {% if entry.is_deletion or not entry.get_admin_url %}
+          {{ entry.object_repr }}
+        {% else %}
+          <a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a>
+        {% endif %}
+        <br>
+        {% if entry.content_type %}
+          <span class="mini quiet">{% filter capfirst %}{{ entry.content_type.name }}{% endfilter %}</span>
+        {% else %}
+          <span class="mini quiet">{% translate 'Unknown content' %}</span>
+        {% endif %}
+      </li>
+      {% endfor %}
+      </ul>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block sidebar %}{% endblock %}

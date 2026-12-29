@@ -1,0 +1,345 @@
+{% extends 'pages/base_maintenance.html' %}
+
+{% block theme_vars %}
+:root {
+  --bg-base: #f0f7ff;
+  --bg-gradient: linear-gradient(135deg, #f8fbff 0%, #eaf4ff 50%, #f3f0ff 100%);
+  --bg-surface: rgba(255, 255, 255, 0.82);
+  --bg-surface-strong: rgba(255, 255, 255, 0.96);
+  --border-subtle: rgba(148, 163, 184, 0.28);
+  --border-glow: rgba(14, 165, 233, 0.45);
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --accent-1: #0284c7;
+  --accent-2: #4f46e5;
+  --accent-3: #9333ea;
+  --accent-glow: rgba(14, 165, 233, 0.24);
+  --badge-bg: rgba(14, 165, 233, 0.12);
+  --badge-text: #0369a1;
+  --done-color: #059669;
+}
+{% endblock %}
+
+{% block extra_css %}
+  /* Light Theme Surface & Ambient Adjustments */
+  .preview-bar {
+    background: rgba(255, 255, 255, 0.9);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.28);
+    color: var(--text-primary);
+    backdrop-filter: blur(10px);
+  }
+
+  .preview-pill {
+    color: var(--text-secondary);
+    background: rgba(15, 23, 42, 0.05);
+    border: 1px solid rgba(148, 163, 184, 0.3);
+  }
+
+  .preview-pill:hover {
+    background: rgba(14, 165, 233, 0.12);
+    border-color: var(--border-glow);
+    color: var(--badge-text);
+  }
+
+  .ambient-bg {
+    background:
+      radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.22), transparent 46%),
+      radial-gradient(circle at 86% 82%, rgba(129, 140, 248, 0.2), transparent 48%),
+      radial-gradient(circle at 52% 45%, rgba(255, 255, 255, 0.85), transparent 50%);
+  }
+
+  .grid-overlay {
+    background-image:
+      linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+  }
+
+  #particle-canvas {
+    opacity: 0.36;
+  }
+
+  .brand-logo {
+    filter: drop-shadow(0 4px 10px rgba(15, 23, 42, 0.08));
+  }
+
+  .main-card {
+    box-shadow:
+      0 24px 60px -18px rgba(15, 23, 42, 0.12),
+      0 8px 24px -8px rgba(14, 165, 233, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(16px);
+  }
+
+  .main-card::before {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), transparent 42%, var(--border-glow));
+  }
+
+  .status-badge {
+    border: 1px solid rgba(14, 165, 233, 0.22);
+  }
+
+  .headline {
+    background: linear-gradient(135deg, #0f172a 20%, #0369a1 65%, #4f46e5 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .telemetry-box {
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.26);
+    box-shadow: 0 4px 14px -6px rgba(15, 23, 42, 0.06);
+  }
+
+  .telemetry-box:hover {
+    background: rgba(255, 255, 255, 0.96);
+    border-color: var(--border-glow);
+    box-shadow: 0 14px 28px -10px rgba(14, 165, 233, 0.22), inset 0 1px 0 #ffffff;
+  }
+
+  .progress-track {
+    background: rgba(15, 23, 42, 0.08);
+  }
+
+  .progress-fill::after {
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+  }
+
+  .step-item {
+    background: rgba(255, 255, 255, 0.64);
+    border: 1px solid rgba(148, 163, 184, 0.24);
+  }
+
+  .step-item:hover {
+    background: rgba(255, 255, 255, 0.98);
+    border-color: var(--border-glow);
+    box-shadow: 0 8px 20px -8px rgba(14, 165, 233, 0.2);
+  }
+
+  .step-item.active {
+    background: rgba(240, 249, 255, 0.92);
+    border-color: rgba(14, 165, 233, 0.4);
+  }
+
+  .step-item.done .step-icon {
+    background: rgba(5, 150, 105, 0.14);
+  }
+
+  .step-item.pending .step-icon {
+    background: rgba(148, 163, 184, 0.16);
+  }
+
+  .btn-secondary {
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(148, 163, 184, 0.34);
+  }
+
+  .btn-secondary:hover {
+    background: #ffffff;
+    border-color: var(--accent-1);
+    box-shadow: 0 8px 18px -6px rgba(14, 165, 233, 0.2);
+  }
+
+  .visual-stage {
+    background: radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.96), rgba(224, 242, 254, 0.62) 68%, rgba(224, 231, 255, 0.52) 100%);
+    border: 1px solid rgba(14, 165, 233, 0.2);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      0 12px 32px -16px rgba(14, 165, 233, 0.22);
+  }
+
+  .stage-caption {
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.08);
+  }
+
+  /* Webinar Scene & Animations */
+  .webinar-scene {
+    width: 100%;
+    max-width: 400px;
+    height: auto;
+    overflow: visible;
+  }
+
+  .signal-ring {
+    transform-origin: 200px 140px;
+    animation: signalRipple 3.6s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
+  }
+  .signal-ring.r2 { animation-delay: 1.2s; }
+  .signal-ring.r3 { animation-delay: 2.4s; }
+
+  .float-card {
+    animation: floatY 4.8s ease-in-out infinite alternate;
+  }
+  .float-card-delay {
+    animation: floatY 4.8s ease-in-out -2.4s infinite alternate;
+  }
+
+  .stream-flow {
+    stroke-dasharray: 6 7;
+    animation: dashFlow 1.6s linear infinite;
+  }
+
+  .eq-bar {
+    transform-origin: bottom;
+    transform-box: fill-box;
+    animation: eqDance 0.9s ease-in-out infinite alternate;
+  }
+  .eq-bar.b1 { animation-duration: 0.72s; animation-delay: -0.1s; }
+  .eq-bar.b2 { animation-duration: 0.96s; animation-delay: -0.35s; }
+  .eq-bar.b3 { animation-duration: 0.68s; animation-delay: -0.6s; }
+  .eq-bar.b4 { animation-duration: 0.88s; animation-delay: -0.2s; }
+  .eq-bar.b5 { animation-duration: 0.78s; animation-delay: -0.45s; }
+
+  .speaker-halo {
+    transform-origin: 200px 140px;
+    animation: haloBreathe 2.8s ease-in-out infinite alternate;
+  }
+
+  .speaker-orbit {
+    transform-origin: 200px 140px;
+    animation: orbitSpin 18s linear infinite;
+  }
+
+  .sync-dot {
+    transform-origin: 236px 78px;
+    animation: syncPulse 1.6s ease-in-out infinite;
+  }
+
+  @keyframes signalRipple {
+    0% { transform: scale(0.58); opacity: 0.55; }
+    70% { opacity: 0.2; }
+    100% { transform: scale(1.72); opacity: 0; }
+  }
+
+  @keyframes floatY {
+    0% { transform: translateY(0px); }
+    100% { transform: translateY(-7px); }
+  }
+
+  @keyframes dashFlow {
+    to { stroke-dashoffset: -26; }
+  }
+
+  @keyframes eqDance {
+    0% { transform: scaleY(0.32); opacity: 0.75; }
+    100% { transform: scaleY(1); opacity: 1; }
+  }
+
+  @keyframes haloBreathe {
+    0% { transform: scale(0.94); opacity: 0.45; }
+    100% { transform: scale(1.08); opacity: 0.9; }
+  }
+
+  @keyframes orbitSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes syncPulse {
+    0%, 100% { transform: scale(0.85); opacity: 0.65; }
+    50% { transform: scale(1.25); opacity: 1; }
+  }
+{% endblock %}
+
+{% block stage_caption %}STREAM ENGINE &amp; E-SERTIFIKAT SYNC{% endblock %}
+
+{% block animated_illustration %}
+<svg class="webinar-scene" viewBox="0 0 400 340" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Animasi Pemeliharaan Sistem Webinar">
+  <defs>
+    <linearGradient id="webGrad" x1="40" y1="40" x2="360" y2="300" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0284C7" />
+      <stop offset="0.55" stop-color="#4F46E5" />
+      <stop offset="1" stop-color="#9333EA" />
+    </linearGradient>
+    <linearGradient id="screenLight" x1="82" y1="64" x2="318" y2="210" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity="0.98" />
+      <stop offset="1" stop-color="#F0F9FF" stop-opacity="0.96" />
+    </linearGradient>
+    <filter id="windowShadow" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#0284C7" flood-opacity="0.14" />
+    </filter>
+    <filter id="cardShadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.08" />
+    </filter>
+  </defs>
+
+  <!-- Concentric Live Broadcast Ripples -->
+  <circle class="signal-ring r1" cx="200" cy="140" r="82" stroke="#0EA5E9" stroke-opacity="0.38" stroke-width="1.6" />
+  <circle class="signal-ring r2" cx="200" cy="140" r="82" stroke="#6366F1" stroke-opacity="0.34" stroke-width="1.6" />
+  <circle class="signal-ring r3" cx="200" cy="140" r="82" stroke="#A855F7" stroke-opacity="0.3" stroke-width="1.6" />
+
+  <!-- Animated Data Flow Paths to Module Nodes -->
+  <path class="stream-flow" d="M120 185 C80 215, 76 245, 86 266" stroke="#0EA5E9" stroke-width="2" stroke-linecap="round" />
+  <path class="stream-flow" d="M200 206 L200 264" stroke="#6366F1" stroke-width="2" stroke-linecap="round" />
+  <path class="stream-flow" d="M280 185 C320 215, 324 245, 314 266" stroke="#9333EA" stroke-width="2" stroke-linecap="round" />
+
+  <!-- Main Virtual Webinar Studio Window -->
+  <g class="float-card" filter="url(#windowShadow)">
+    <rect x="82" y="64" width="236" height="146" rx="18" fill="url(#screenLight)" stroke="url(#webGrad)" stroke-width="1.8" />
+    <!-- Window Topbar -->
+    <rect x="83" y="65" width="234" height="27" rx="17" fill="#F1F5F9" />
+    <line x1="83" y1="92" x2="317" y2="92" stroke="#E2E8F0" stroke-width="1" />
+    <circle cx="102" cy="78" r="4" fill="#EF4444" />
+    <circle cx="115" cy="78" r="4" fill="#F59E0B" />
+    <circle cx="128" cy="78" r="4" fill="#10B981" />
+
+    <!-- Live Upgrading Pill -->
+    <rect x="226" y="71" width="78" height="14" rx="7" fill="#E0F2FE" stroke="#38BDF8" stroke-opacity="0.7" />
+    <circle class="sync-dot" cx="236" cy="78" r="3" fill="#0284C7" />
+    <text x="244" y="81.5" fill="#0369A1" font-size="7.5" font-family="JetBrains Mono, monospace" font-weight="700">SYNCING</text>
+
+    <!-- Presenter Stage -->
+    <circle class="speaker-halo" cx="200" cy="140" r="34" fill="#E0F2FE" fill-opacity="0.75" />
+    <circle class="speaker-orbit" cx="200" cy="140" r="34" stroke="#0EA5E9" stroke-opacity="0.55" stroke-width="1.4" stroke-dasharray="5 4" />
+    <circle cx="200" cy="132" r="13" fill="url(#webGrad)" />
+    <path d="M178 164 C178 152, 222 152, 222 164" fill="url(#webGrad)" fill-opacity="0.9" />
+
+    <!-- Live Audio Equalizer Bars -->
+    <g transform="translate(104, 154)">
+      <rect class="eq-bar b1" x="0" y="6" width="5" height="20" rx="2.5" fill="#0EA5E9" />
+      <rect class="eq-bar b2" x="8" y="0" width="5" height="26" rx="2.5" fill="#0284C7" />
+      <rect class="eq-bar b3" x="16" y="4" width="5" height="22" rx="2.5" fill="#6366F1" />
+      <rect class="eq-bar b4" x="24" y="2" width="5" height="24" rx="2.5" fill="#4F46E5" />
+      <rect class="eq-bar b5" x="32" y="8" width="5" height="18" rx="2.5" fill="#9333EA" />
+    </g>
+
+    <!-- Mini Slide Progress UI -->
+    <g transform="translate(248, 128)">
+      <rect x="0" y="0" width="52" height="44" rx="8" fill="#F8FAFC" stroke="#CBD5E1" />
+      <rect x="7" y="9" width="38" height="4" rx="2" fill="#0284C7" fill-opacity="0.85" />
+      <rect x="7" y="17" width="28" height="3" rx="1.5" fill="#94A3B8" />
+      <rect x="7" y="24" width="34" height="3" rx="1.5" fill="#CBD5E1" />
+      <rect x="7" y="33" width="22" height="4" rx="2" fill="#4F46E5" />
+    </g>
+  </g>
+
+  <!-- Floating Mini Satellite Card: Stream HD -->
+  <g class="float-card-delay" filter="url(#cardShadow)">
+    <rect x="26" y="264" width="106" height="48" rx="12" fill="#FFFFFF" fill-opacity="0.96" stroke="#38BDF8" stroke-opacity="0.65" />
+    <circle cx="46" cy="288" r="10" fill="#E0F2FE" />
+    <polygon points="43,283 52,288 43,293" fill="#0284C7" />
+    <text x="63" y="285" fill="#0F172A" font-size="9.5" font-family="Plus Jakarta Sans, sans-serif" font-weight="700">Video HD</text>
+    <text x="63" y="298" fill="#0284C7" font-size="8" font-family="JetBrains Mono, monospace" font-weight="600">Optimalisasi</text>
+  </g>
+
+  <!-- Center Node: Presensi ASN -->
+  <g class="float-card" filter="url(#cardShadow)">
+    <rect x="146" y="264" width="108" height="48" rx="12" fill="#FFFFFF" fill-opacity="0.96" stroke="#818CF8" stroke-opacity="0.65" />
+    <circle cx="166" cy="288" r="10" fill="#E0E7FF" />
+    <path d="M161 288 L165 292 L172 284" stroke="#4F46E5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="182" y="285" fill="#0F172A" font-size="9.5" font-family="Plus Jakarta Sans, sans-serif" font-weight="700">Presensi</text>
+    <text x="182" y="298" fill="#4F46E5" font-size="8" font-family="JetBrains Mono, monospace" font-weight="600">Real-Time</text>
+  </g>
+
+  <!-- Right Node: E-Sertifikat -->
+  <g class="float-card-delay" filter="url(#cardShadow)">
+    <rect x="268" y="264" width="106" height="48" rx="12" fill="#FFFFFF" fill-opacity="0.96" stroke="#C084FC" stroke-opacity="0.65" />
+    <circle cx="288" cy="288" r="10" fill="#F3E8FF" />
+    <rect x="283" y="283" width="10" height="10" rx="2" stroke="#9333EA" stroke-width="1.6" />
+    <text x="304" y="285" fill="#0F172A" font-size="9.5" font-family="Plus Jakarta Sans, sans-serif" font-weight="700">Sertifikat</text>
+    <text x="304" y="298" fill="#9333EA" font-size="8" font-family="JetBrains Mono, monospace" font-weight="600">Auto-Gen</text>
+  </g>
+</svg>
+{% endblock %}

@@ -1,0 +1,181 @@
+{% extends 'pages/base_maintenance.html' %}
+
+{% block theme_vars %}
+  --bg-base: #103236;
+  --bg-gradient: linear-gradient(135deg, #103236 0%, #16484e 52%, #1d595a 100%);
+  --bg-surface: rgba(20, 62, 67, 0.6);
+  --border-subtle: rgba(167, 243, 208, 0.24);
+  --border-glow: rgba(52, 211, 153, 0.52);
+  --accent-1: #34d399;
+  --accent-2: #2dd4bf;
+  --accent-3: #fbbf24;
+  --accent-glow: rgba(52, 211, 153, 0.34);
+  --badge-bg: rgba(52, 211, 153, 0.18);
+  --badge-text: #a7f3d0;
+{% endblock %}
+
+{% block extra_css %}
+  .mutasi-scene {
+    width: 100%;
+    max-width: 400px;
+    height: auto;
+    overflow: visible;
+  }
+
+  .gear-cw {
+    transform-origin: 96px 104px;
+    animation: gearSpinCW 14s linear infinite;
+  }
+
+  .gear-ccw {
+    transform-origin: 302px 192px;
+    animation: gearSpinCCW 11s linear infinite;
+  }
+
+  .scan-beam {
+    animation: scanMove 2.8s ease-in-out infinite alternate;
+  }
+
+  .circuit-flow {
+    stroke-dasharray: 6 6;
+    animation: circuitDash 1.6s linear infinite;
+  }
+
+  .shield-pulse {
+    transform-origin: 298px 92px;
+    animation: shieldBeat 2.4s ease-in-out infinite alternate;
+  }
+
+  .doc-float {
+    animation: docFloat 4.2s ease-in-out infinite alternate;
+  }
+
+  @keyframes gearSpinCW {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes gearSpinCCW {
+    from { transform: rotate(360deg); }
+    to { transform: rotate(0deg); }
+  }
+
+  @keyframes scanMove {
+    0% { transform: translateY(0px); opacity: 0.95; }
+    100% { transform: translateY(108px); opacity: 0.85; }
+  }
+
+  @keyframes circuitDash {
+    to { stroke-dashoffset: -24; }
+  }
+
+  @keyframes shieldBeat {
+    0% { transform: scale(0.95); }
+    100% { transform: scale(1.06); }
+  }
+
+  @keyframes docFloat {
+    0% { transform: translateY(0px); }
+    100% { transform: translateY(-7px); }
+  }
+{% endblock %}
+
+{% block stage_caption %}DATABASE KEPEGAWAIAN &amp; ALUR SK SYNC{% endblock %}
+
+{% block animated_illustration %}
+<svg class="mutasi-scene" viewBox="0 0 400 340" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Animasi Pemeliharaan Sistem Mutasi ASN">
+  <defs>
+    <linearGradient id="mutasiGrad" x1="60" y1="40" x2="340" y2="290" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#10B981" />
+      <stop offset="0.6" stop-color="#14B8A6" />
+      <stop offset="1" stop-color="#F59E0B" />
+    </linearGradient>
+    <linearGradient id="scanGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#10B981" stop-opacity="0" />
+      <stop offset="0.5" stop-color="#34D399" stop-opacity="0.85" />
+      <stop offset="1" stop-color="#F59E0B" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+
+  <!-- Rotating Precision Gear (Top Left) -->
+  <g class="gear-cw" opacity="0.72">
+    <circle cx="96" cy="104" r="32" stroke="#14B8A6" stroke-width="5" stroke-dasharray="10 6.7" />
+    <circle cx="96" cy="104" r="19" fill="#042F2E" stroke="#10B981" stroke-width="2.2" />
+    <circle cx="96" cy="104" r="7" fill="#10B981" />
+  </g>
+
+  <!-- Rotating Precision Gear (Bottom Right) -->
+  <g class="gear-ccw" opacity="0.72">
+    <circle cx="302" cy="192" r="28" stroke="#F59E0B" stroke-width="4.5" stroke-dasharray="9 6" />
+    <circle cx="302" cy="192" r="16" fill="#042F2E" stroke="#F59E0B" stroke-width="2" />
+    <circle cx="302" cy="192" r="6" fill="#F59E0B" />
+  </g>
+
+  <!-- Circuit Connections to Database Nodes -->
+  <path class="circuit-flow" d="M140 202 C105 224, 92 246, 92 266" stroke="#10B981" stroke-width="2" />
+  <path class="circuit-flow" d="M200 220 L200 266" stroke="#14B8A6" stroke-width="2" />
+  <path class="circuit-flow" d="M260 202 C295 224, 308 246, 308 266" stroke="#F59E0B" stroke-width="2" />
+
+  <!-- Central Digital SK / Berkas Mutasi Dossier -->
+  <g class="doc-float">
+    <rect x="116" y="62" width="168" height="158" rx="18" fill="#071E22" fill-opacity="0.94" stroke="url(#mutasiGrad)" stroke-width="1.8" />
+
+    <!-- Header Strip -->
+    <rect x="132" y="78" width="94" height="10" rx="5" fill="#10B981" fill-opacity="0.28" />
+    <rect x="132" y="78" width="56" height="10" rx="5" fill="#10B981" />
+
+    <!-- Verified Dossier Checklist Rows -->
+    <g transform="translate(132, 104)">
+      <circle cx="8" cy="8" r="7" fill="#10B981" fill-opacity="0.2" />
+      <path d="M5 8 L7.5 10.5 L11.5 5.5" stroke="#34D399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      <rect x="22" y="4" width="108" height="8" rx="4" fill="#1E3A3F" />
+      <rect x="22" y="4" width="76" height="8" rx="4" fill="#34D399" fill-opacity="0.65" />
+
+      <circle cx="8" cy="34" r="7" fill="#10B981" fill-opacity="0.2" />
+      <path d="M5 34 L7.5 36.5 L11.5 31.5" stroke="#34D399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      <rect x="22" y="30" width="108" height="8" rx="4" fill="#1E3A3F" />
+      <rect x="22" y="30" width="92" height="8" rx="4" fill="#2DD4BF" fill-opacity="0.65" />
+
+      <circle cx="8" cy="60" r="7" fill="#F59E0B" fill-opacity="0.22" />
+      <circle cx="8" cy="60" r="3" fill="#FBBF24" />
+      <rect x="22" y="56" width="108" height="8" rx="4" fill="#1E3A3F" />
+      <rect x="22" y="56" width="64" height="8" rx="4" fill="#FBBF24" fill-opacity="0.7" />
+
+      <rect x="0" y="80" width="134" height="20" rx="8" fill="#042F2E" stroke="#10B981" stroke-opacity="0.4" />
+      <text x="12" y="93" fill="#A7F3D0" font-size="8.5" font-family="JetBrains Mono, monospace">INTEGRITAS DATA: OK</text>
+    </g>
+
+    <!-- Animated Verification Laser Scanner Beam -->
+    <g class="scan-beam">
+      <rect x="120" y="76" width="160" height="24" fill="url(#scanGrad)" opacity="0.35" />
+      <line x1="120" y1="88" x2="280" y2="88" stroke="#34D399" stroke-width="2" />
+    </g>
+  </g>
+
+  <!-- Orbiting Encrypted Security Shield -->
+  <g class="shield-pulse">
+    <circle cx="298" cy="92" r="26" fill="#062825" stroke="#10B981" stroke-width="1.6" />
+    <path d="M298 78 L310 83 V92 C310 100 305 105.5 298 108 C291 105.5 286 100 286 92 V83 L298 78 Z" fill="#10B981" fill-opacity="0.22" stroke="#34D399" stroke-width="1.8" />
+    <path d="M293.5 92.5 L296.5 95.5 L303 89" stroke="#6EE7B7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+
+  <!-- Bottom Pipeline Cards -->
+  <g>
+    <rect x="30" y="266" width="110" height="46" rx="12" fill="#071E22" stroke="#10B981" stroke-opacity="0.5" />
+    <text x="45" y="286" fill="#F8FAFC" font-size="9.5" font-family="Plus Jakarta Sans, sans-serif" font-weight="700">Usulan ASN</text>
+    <text x="45" y="299" fill="#6EE7B7" font-size="8" font-family="JetBrains Mono, monospace">Tercadangkan</text>
+  </g>
+
+  <g>
+    <rect x="148" y="266" width="104" height="46" rx="12" fill="#071E22" stroke="#14B8A6" stroke-opacity="0.5" />
+    <text x="163" y="286" fill="#F8FAFC" font-size="9.5" font-family="Plus Jakarta Sans, sans-serif" font-weight="700">Validasi SK</text>
+    <text x="163" y="299" fill="#5EEAD4" font-size="8" font-family="JetBrains Mono, monospace">Sinkronisasi</text>
+  </g>
+
+  <g>
+    <rect x="260" y="266" width="110" height="46" rx="12" fill="#071E22" stroke="#F59E0B" stroke-opacity="0.5" />
+    <text x="275" y="286" fill="#F8FAFC" font-size="9.5" font-family="Plus Jakarta Sans, sans-serif" font-weight="700">Kepegawaian</text>
+    <text x="275" y="299" fill="#FDE68A" font-size="8" font-family="JetBrains Mono, monospace">Audit Aman</text>
+  </g>
+</svg>
+{% endblock %}

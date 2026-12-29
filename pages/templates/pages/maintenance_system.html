@@ -1,0 +1,75 @@
+{% extends 'pages/base_maintenance.html' %}
+
+{% block theme_vars %}
+  --bg-base: #1a2740;
+  --bg-gradient: linear-gradient(135deg, #1a2740 0%, #243658 52%, #2d436c 100%);
+  --bg-surface: rgba(33, 49, 80, 0.62);
+  --border-subtle: rgba(191, 219, 254, 0.22);
+  --border-glow: rgba(56, 189, 248, 0.5);
+  --accent-1: #38bdf8;
+  --accent-2: #818cf8;
+  --accent-3: #c084fc;
+  --accent-glow: rgba(56, 189, 248, 0.32);
+  --badge-bg: rgba(56, 189, 248, 0.18);
+  --badge-text: #bae6fd;
+{% endblock %}
+
+{% block extra_css %}
+  .sys-scene {
+    width: 100%;
+    max-width: 390px;
+    height: auto;
+    overflow: visible;
+  }
+  .rack-float {
+    animation: rackHover 4s ease-in-out infinite alternate;
+  }
+  .led-blink {
+    animation: ledPulse 1.5s ease-in-out infinite alternate;
+  }
+  .led-blink.d2 { animation-delay: -0.5s; }
+  .led-blink.d3 { animation-delay: -1s; }
+  .orbit-ring {
+    transform-origin: 200px 165px;
+    animation: spinOrbit 18s linear infinite;
+  }
+  @keyframes rackHover {
+    0% { transform: translateY(0px); }
+    100% { transform: translateY(-8px); }
+  }
+  @keyframes ledPulse {
+    0% { opacity: 0.35; }
+    100% { opacity: 1; }
+  }
+  @keyframes spinOrbit {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+{% endblock %}
+
+{% block stage_caption %}INFRASTRUCTURE &amp; SERVICE UPGRADE{% endblock %}
+
+{% block animated_illustration %}
+<svg class="sys-scene" viewBox="0 0 400 330" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Animasi Pemeliharaan Sistem">
+  <circle class="orbit-ring" cx="200" cy="165" r="118" stroke="#38BDF8" stroke-opacity="0.25" stroke-width="1.5" stroke-dasharray="10 10" />
+  <g class="rack-float">
+    <rect x="96" y="72" width="208" height="46" rx="12" fill="#0F172A" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="1.6" />
+    <circle class="led-blink" cx="122" cy="95" r="5" fill="#38BDF8" />
+    <circle class="led-blink d2" cx="138" cy="95" r="5" fill="#10B981" />
+    <rect x="160" y="90" width="120" height="10" rx="5" fill="#1E293B" />
+    <rect x="160" y="90" width="84" height="10" rx="5" fill="#38BDF8" fill-opacity="0.7" />
+
+    <rect x="96" y="134" width="208" height="46" rx="12" fill="#0F172A" stroke="#818CF8" stroke-opacity="0.55" stroke-width="1.6" />
+    <circle class="led-blink d2" cx="122" cy="157" r="5" fill="#818CF8" />
+    <circle class="led-blink d3" cx="138" cy="157" r="5" fill="#38BDF8" />
+    <rect x="160" y="152" width="120" height="10" rx="5" fill="#1E293B" />
+    <rect x="160" y="152" width="102" height="10" rx="5" fill="#818CF8" fill-opacity="0.75" />
+
+    <rect x="96" y="196" width="208" height="46" rx="12" fill="#0F172A" stroke="#C084FC" stroke-opacity="0.55" stroke-width="1.6" />
+    <circle class="led-blink d3" cx="122" cy="219" r="5" fill="#C084FC" />
+    <circle class="led-blink" cx="138" cy="219" r="5" fill="#10B981" />
+    <rect x="160" y="214" width="120" height="10" rx="5" fill="#1E293B" />
+    <rect x="160" y="214" width="68" height="10" rx="5" fill="#C084FC" fill-opacity="0.75" />
+  </g>
+</svg>
+{% endblock %}
