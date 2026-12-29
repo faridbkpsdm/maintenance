@@ -1,11 +1,13 @@
 import tempfile
 from datetime import timedelta
+from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
+from django.urls import reverse
 from django.utils import timezone
 
-from .models import MaintenanceSite
+from .models import MaintenanceSite, SiteAccessLog
 
 
 class DomainMaintenanceRoutingTests(TestCase):
@@ -55,12 +57,38 @@ class DomainMaintenanceRoutingTests(TestCase):
             status_code=503,
         )
 
-    def test_localhost_renders_command_hub(self):
+    def test_public_home_only_shows_site_previews(self):
         response = self.client.get('/', HTTP_HOST='localhost:8000')
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'Maintenance Command Hub')
+        self.assertContains(response, 'Web Panel')
         self.assertContains(response, 'webinar.bkpsdmpamekasan.id')
         self.assertContains(response, 'mutasi.bkpsdmpamekasan.id')
+        self.assertNotContains(response, 'Diagnostik Header Proxy')
+        self.assertNotContains(response, 'Test Host Query')
+        self.assertNotContains(response, 'Command Hub')
+        self.assertContains(response, 'site-footer')
+        self.assertContains(response, 'Lambang Kabupaten Pamekasan')
+
+    def test_access_to_registered_domain_is_logged_without_query_string(self):
+        site = MaintenanceSite.objects.get(domain='webinar.bkpsdmpamekasan.id')
+        SiteAccessLog.objects.filter(site=site).delete()
+
+        response = self.client.get(
+            '/jadwal?token=private-value',
+            HTTP_HOST='webinar.bkpsdmpamekasan.id',
+            REMOTE_ADDR='192.0.2.10',
+            HTTP_USER_AGENT='Maintenance test',
+        )
+
+        self.assertEqual(response.status_code, 503)
+        log = SiteAccessLog.objects.get(site=site)
+        self.assertEqual(log.domain, site.domain)
+        self.assertEqual(log.path, '/jadwal')
+        self.assertEqual(log.method, 'GET')
+        self.assertEqual(log.status_code, 503)
+        self.assertEqual(log.ip_address, '192.0.2.10')
+        self.assertEqual(log.user_agent, 'Maintenance test')
+        self.assertNotIn('private-value', log.path)
 
     def test_preview_routes_render_200(self):
         res_webinar = self.client.get('/__preview__/webinar/', HTTP_HOST='localhost:8000')
@@ -145,3 +173,39 @@ class DomainMaintenanceRoutingTests(TestCase):
                     self.assertLessEqual(max(logo_img.size), 512)
                 with Image.open(site.favicon.path) as fav_img:
                     self.assertLessEqual(max(fav_img.size), 64)
+
+
+class AdminSiteAccessLogTests(TestCase):
+    def setUp(self):
+        self.site = MaintenanceSite.objects.get(domain='webinar.bkpsdmpamekasan.id')
+        admin_user = get_user_model().objects.create_superuser(
+            username='log-admin',
+            email='admin@example.com',
+            password='test-password',
+        )
+        self.client.force_login(admin_user)
+
+    def test_admin_dashboard_and_domain_access_logs_are_available(self):
+        SiteAccessLog.objects.create(
+            site=self.site,
+            domain=self.site.domain,
+            path='/jadwal/',
+            method='GET',
+            status_code=503,
+            ip_address='192.0.2.10',
+        )
+
+        dashboard = self.client.get(reverse('admin:index'))
+        self.assertEqual(dashboard.status_code, 200)
+        self.assertContains(dashboard, 'Log Akses Domain')
+        self.assertContains(dashboard, 'Dashboard')
+        self.assertContains(dashboard, 'alt="Logo BKPSDM Kabupaten Pamekasan"')
+        self.assertContains(dashboard, 'LOGO_BKPSDM_baru.webp')
+
+        logs = self.client.get(
+            reverse('admin:pages_siteaccesslog_changelist'),
+            {'site__id__exact': self.site.id},
+        )
+        self.assertEqual(logs.status_code, 200)
+        self.assertContains(logs, '/jadwal/')
+        self.assertContains(logs, self.site.domain)

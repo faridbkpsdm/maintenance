@@ -93,25 +93,9 @@ def maintenance_dispatch(request, extra_path=''):
         )
         return _render_maintenance(request, matched_site, host, is_preview=False)
 
-    # Localhost / direct LAN IP without domain header shows the management & preview hub
+    # Localhost / direct LAN IP without domain header shows the public preview list.
     if is_local_or_ip_host(host) and extra_path in ('', '/'):
-        print(
-            f"[MAINTENANCE] host={raw_host!r} x_fwd_host={raw_fwd!r} "
-            f"effective={host!r} -> hub",
-            flush=True,
-        )
-        sites = get_all_sites()
-        return render(
-            request,
-            'pages/hub.html',
-            {
-                'sites': sites,
-                'detected_host': host or '-',
-                'raw_http_host': raw_host or '-',
-                'raw_forwarded_host': raw_fwd or '-',
-                'raw_forwarded_for': request.META.get('HTTP_X_FORWARDED_FOR', '-'),
-            },
-        )
+        return render(request, 'pages/hub.html', {'sites': get_all_sites()})
 
     # Any unknown domain or deep path falls back to default maintenance site
     fallback_site = get_default_site()
@@ -132,17 +116,7 @@ def preview_site(request, slug):
 
 def hub_view(request):
     sites = get_all_sites()
-    return render(
-        request,
-        'pages/hub.html',
-        {
-            'sites': sites,
-            'detected_host': get_effective_host(request) or '-',
-            'raw_http_host': request.META.get('HTTP_HOST', '-'),
-            'raw_forwarded_host': request.META.get('HTTP_X_FORWARDED_HOST', '-'),
-            'raw_forwarded_for': request.META.get('HTTP_X_FORWARDED_FOR', '-'),
-        },
-    )
+    return render(request, 'pages/hub.html', {'sites': sites})
 
 
 def health_check(request):

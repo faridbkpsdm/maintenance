@@ -286,7 +286,7 @@
   <div class="dash-quick-actions">
     <a href="{% url 'admin:pages_maintenancesite_add' %}" class="dash-btn-primary">+ Tambah Situs</a>
     <a href="{% url 'admin:pages_maintenancesite_changelist' %}" class="dash-btn-secondary">Kelola Semua Situs</a>
-    <a href="/__hub__/" target="_blank" rel="noopener noreferrer" class="dash-btn-secondary">Buka Command Hub ↗</a>
+    <a href="{% url 'admin:pages_siteaccesslog_changelist' %}" class="dash-btn-secondary">Log Akses Domain</a>
   </div>
 </div>
 
@@ -331,6 +331,7 @@
       <span style="color:#64748b;font-size:11.5px;text-transform:uppercase;font-weight:700;">Tema: {{ site.theme }}</span>
       <div class="dash-site-links">
         <a href="/__preview__/{{ site.slug }}/" target="_blank" rel="noopener noreferrer">Preview ↗</a>
+        <a href="{% url 'admin:pages_siteaccesslog_changelist' %}?site__id__exact={{ site.id }}">Log</a>
         <a href="{% url 'admin:pages_maintenancesite_change' site.id %}">Edit</a>
       </div>
     </div>

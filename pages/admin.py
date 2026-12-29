@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.utils.html import format_html
-from .models import MaintenanceSite
+from .models import MaintenanceSite, SiteAccessLog
 
 admin.site.site_header = 'BKPSDM Maintenance Control'
 admin.site.site_title = 'Maintenance Admin'
@@ -190,3 +190,39 @@ class MaintenanceSiteAdmin(admin.ModelAdmin):
     def mark_progress_complete(self, request, queryset):
         updated = queryset.update(progress_percent=100)
         self.message_user(request, f'Progres {updated} situs diatur ke 100%.')
+
+
+@admin.register(SiteAccessLog)
+class SiteAccessLogAdmin(admin.ModelAdmin):
+    list_display = (
+        'accessed_at',
+        'domain',
+        'site',
+        'method',
+        'path',
+        'status_code',
+        'ip_address',
+    )
+    list_filter = ('site', 'method', 'status_code', 'accessed_at')
+    search_fields = ('domain', 'path', 'ip_address', 'user_agent')
+    date_hierarchy = 'accessed_at'
+    ordering = ('-accessed_at',)
+    readonly_fields = (
+        'site',
+        'domain',
+        'path',
+        'method',
+        'status_code',
+        'ip_address',
+        'user_agent',
+        'accessed_at',
+    )
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

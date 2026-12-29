@@ -152,6 +152,41 @@ class MaintenanceSite(models.Model):
             return ''
 
 
+class SiteAccessLog(models.Model):
+    site = models.ForeignKey(
+        MaintenanceSite,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='access_logs',
+    )
+    domain = models.CharField(max_length=255)
+    path = models.CharField(max_length=512)
+    method = models.CharField(max_length=10)
+    status_code = models.PositiveSmallIntegerField()
+    ip_address = models.CharField(max_length=45, blank=True)
+    user_agent = models.CharField(max_length=512, blank=True)
+    accessed_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ['-accessed_at']
+        verbose_name = 'Log Akses Situs'
+        verbose_name_plural = 'Log Akses Situs'
+        indexes = [
+            models.Index(
+                fields=['site', '-accessed_at'],
+                name='pages_access_site_time_idx',
+            ),
+            models.Index(
+                fields=['domain', '-accessed_at'],
+                name='pages_access_domain_time_idx',
+            ),
+        ]
+
+    def __str__(self):
+        return f'{self.domain} {self.method} {self.path} ({self.status_code})'
+
+
 @receiver([post_save, post_delete], sender=MaintenanceSite)
 def _invalidate_sites_cache(**kwargs):
     cache.delete('maintenance_active_sites_v1')
