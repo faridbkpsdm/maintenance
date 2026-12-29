@@ -3,6 +3,7 @@ from datetime import timedelta
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -98,6 +99,21 @@ class DomainMaintenanceRoutingTests(TestCase):
         res_mutasi = self.client.get('/__preview__/mutasi/', HTTP_HOST='localhost:8000')
         self.assertEqual(res_mutasi.status_code, 200)
         self.assertContains(res_mutasi, 'Pembaruan Sistem Layanan Mutasi ASN')
+
+    def test_admin_edit_renders_missing_logo_and_favicon_previews(self):
+        admin_user = get_user_model().objects.create_superuser(
+            username='admin',
+            email='admin@example.com',
+            password='test-password',
+        )
+        self.client.force_login(admin_user)
+        site = MaintenanceSite.objects.get(domain='mutasi.bkpsdmpamekasan.id')
+
+        response = self.client.get(f'/admin/pages/maintenancesite/{site.pk}/change/')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Belum ada logo')
+        self.assertContains(response, 'Belum ada favicon')
 
     def test_health_endpoint_reports_matched_site(self):
         response = self.client.get('/__health__/', HTTP_HOST='mutasi.bkpsdmpamekasan.id')

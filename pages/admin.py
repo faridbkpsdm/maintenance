@@ -160,7 +160,10 @@ class MaintenanceSiteAdmin(admin.ModelAdmin):
     def logo_preview(self, obj):
         url = obj.get_logo_url()
         if not url:
-            return format_html('<span style="color:#94a3b8;font-size:12px;">Belum ada logo</span>')
+            return format_html(
+                '<span style="color:#94a3b8;font-size:12px;">{}</span>',
+                'Belum ada logo',
+            )
         return format_html(
             '<img src="{}" alt="Logo" style="max-height:56px;max-width:220px;object-fit:contain;border-radius:10px;padding:6px;background:#f8fafc;border:1px solid #e2e8f0;" />',
             url,
@@ -170,7 +173,10 @@ class MaintenanceSiteAdmin(admin.ModelAdmin):
     def favicon_preview(self, obj):
         url = obj.get_favicon_url()
         if not url:
-            return format_html('<span style="color:#94a3b8;font-size:12px;">Belum ada favicon</span>')
+            return format_html(
+                '<span style="color:#94a3b8;font-size:12px;">{}</span>',
+                'Belum ada favicon',
+            )
         return format_html(
             '<img src="{}" alt="Favicon" style="width:36px;height:36px;object-fit:contain;border-radius:8px;padding:4px;background:#f8fafc;border:1px solid #e2e8f0;" />',
             url,
