@@ -121,6 +121,7 @@ apt-get update
 DEBIAN_FRONTEND=noninteractive apt-get install -y \
     nginx \
     openssl \
+    iproute2 \
     rsync \
     curl \
     python3 \
@@ -314,11 +315,25 @@ SITE_CONFIG_OUTPUT="$(run_as_app -c '
 import os
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "maintenance.settings")
 import re
+import ipaddress
+import subprocess
 import django
 django.setup()
 from pages.models import MaintenanceSite
 
 hosts = {"localhost", "127.0.0.1"}
+local_ipv4s = set()
+interface_output = subprocess.run(
+    ["ip", "-o", "-4", "addr", "show", "up", "scope", "global"],
+    check=True,
+    capture_output=True,
+    text=True,
+).stdout
+for line in interface_output.splitlines():
+    match = re.search(r"\binet\s+([0-9.]+)/\d+", line)
+    if match:
+        local_ipv4s.add(str(ipaddress.IPv4Address(match.group(1))))
+hosts.update(local_ipv4s)
 site_hosts = set()
 origins = set()
 for site in MaintenanceSite.objects.all():
@@ -339,6 +354,7 @@ if not origins:
 print(",".join(sorted(hosts)))
 print(",".join(sorted(origins)))
 print(" ".join(sorted(site_hosts)))
+print(" ".join(sorted(local_ipv4s)))
 ')" || fail "Tidak bisa membaca domain dari database project."
 mapfile -t SITE_SETTINGS <<< "${SITE_CONFIG_OUTPUT}"
 if [[ "${#SITE_SETTINGS[@]}" -lt 3 || -z "${SITE_SETTINGS[0]}" || -z "${SITE_SETTINGS[1]}" || -z "${SITE_SETTINGS[2]}" ]]; then
@@ -347,6 +363,8 @@ fi
 SITE_HOSTS="${SITE_SETTINGS[0]}"
 CSRF_ORIGINS="${SITE_SETTINGS[1]}"
 NGINX_SERVER_NAMES="${SITE_SETTINGS[2]}"
+SERVER_IPV4S="${SITE_SETTINGS[3]:-}"
+NGINX_HTTP_SERVER_NAMES="${NGINX_SERVER_NAMES} localhost 127.0.0.1 ${SERVER_IPV4S}"
 update_env_values \
     DJANGO_ALLOWED_HOSTS "${SITE_HOSTS}" \
     DJANGO_CSRF_TRUSTED_ORIGINS "${CSRF_ORIGINS}"
@@ -360,6 +378,7 @@ install -o root -g root -m 0644 \
 "${PYTHON_BIN}" - \
     "${APP_DIR}/deploy/nginx-maintenance.conf" \
     "${NGINX_AVAILABLE}" \
+    "${NGINX_HTTP_SERVER_NAMES}" \
     "${NGINX_SERVER_NAMES}" \
     "${HTTPS_REDIRECT}" \
     "${SSL_CERT_FILE}" \
@@ -370,11 +389,12 @@ from pathlib import Path
 
 template = Path(sys.argv[1]).read_text()
 output = Path(sys.argv[2])
-server_names = sys.argv[3]
-redirect_http = sys.argv[4].lower() in {"true", "1", "yes"}
-certificate = sys.argv[5]
-private_key = sys.argv[6]
-if not server_names:
+http_server_names = sys.argv[3]
+server_names = sys.argv[4]
+redirect_http = sys.argv[5].lower() in {"true", "1", "yes"}
+certificate = sys.argv[6]
+private_key = sys.argv[7]
+if not http_server_names or not server_names:
     raise SystemExit("Daftar server_name untuk Nginx kosong.")
 if bool(certificate) != bool(private_key):
     raise SystemExit("Path sertifikat dan private key harus diisi berpasangan.")
@@ -413,7 +433,7 @@ else:
 
 rendered = (
     template
-    .replace("__SERVER_NAMES__", server_names)
+    .replace("__SERVER_NAMES__", http_server_names)
     .replace("__HTTP_POLICY__", http_policy)
     .replace("__TLS_SERVER__", tls_server)
 )

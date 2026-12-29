@@ -37,6 +37,8 @@ Installer akan:
 
 Domain tidak perlu diketik ulang: daftar `domain` dan `aliases` di database dipakai untuk Nginx, `ALLOWED_HOSTS`, dan CSRF. Jika tidak memakai HTTPS pada instalasi awal, website langsung tersedia melalui HTTP; jalankan installer kembali setelah sertifikat siap.
 
+Pada server itu sendiri, `http://localhost` dan `http://127.0.0.1` juga diarahkan ke aplikasi. Installer mendeteksi alamat IPv4 pada interface server dan memasukkannya ke Nginx serta `ALLOWED_HOSTS`, sehingga alamat LAN seperti `http://10.20.30.16` juga dapat digunakan. Jika membuka browser dari komputer lain, `localhost` menunjuk ke komputer tersebut, bukan ke server; gunakan domain atau alamat IP server. Jika HTTP otomatis dialihkan ke HTTPS, gunakan domain yang tercakup dalam sertifikat SSL.
+
 ## Hasil instalasi
 
 - Project dan installer: `/srv/maintenance/` (installer ada di `/srv/maintenance/deploy/install_ubuntu.sh`)
