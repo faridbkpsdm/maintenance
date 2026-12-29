@@ -2,7 +2,7 @@
 
 Installer satu-perintah untuk menyiapkan Django, Gunicorn, Nginx, systemd, SQLite, static files, media, dan konfigurasi HTTPS opsional.
 
-Untuk development lokal, konfigurasi berada di `.env` pada root project (lihat `.env.example`). File lokal itu tidak dikirim ke Git atau disalin ke server; installer membuat secret dan `.env` production tersendiri di `/opt/maintenance/.env`.
+Untuk development lokal, konfigurasi berada di `.env` pada root project (lihat `.env.example`). File lokal itu tidak dikirim ke Git atau disalin ke server; installer membuat secret dan `.env` production tersendiri di `/srv/maintenance/.env`.
 
 ## Sebelum menjalankan
 
@@ -12,7 +12,7 @@ Untuk development lokal, konfigurasi berada di `.env` pada root project (lihat `
 4. Pastikan port 80 dapat diakses dari internet. Jika memakai UFW, installer membuka port Nginx; firewall cloud/provider tetap perlu mengizinkan 80 dan 443.
 5. Jika ingin HTTPS langsung aktif, siapkan sertifikat PEM/fullchain dan private key tanpa passphrase yang bisa dibaca root. Jika sertifikat belum tersedia, installer tetap memasang site HTTP; gunakan HTTP hanya sementara karena koneksi tidak terenkripsi.
 
-Jika membawa `db.sqlite3` dan `media/` dari komputer lama, hentikan aplikasi yang sedang menggunakannya sebelum menyalin. Pada instalasi pertama, installer menyalinnya ke lokasi data persisten; pada deploy ulang, data server tidak ditimpa.
+Jika membawa `db.sqlite3` dan `media/` dari komputer lama, hentikan aplikasi yang sedang menggunakannya sebelum menyalin. Pada instalasi pertama, installer menyalinnya ke `/srv/maintenance/data/`; pada deploy ulang, data server tidak ditimpa. Jika server masih memiliki instalasi lama, installer menyalin `.env`, database, dan media dari `/opt/maintenance` serta `/var/lib/maintenance` ke lokasi baru tanpa menghapus file lama.
 
 ## Instalasi satu kali
 
@@ -25,9 +25,8 @@ sudo bash deploy/install_ubuntu.sh
 Installer akan:
 
 - memasang paket sistem dan dependency Python di virtualenv;
-- menyalin kode ke `/opt/maintenance`;
-- menyimpan SQLite, file upload, dan backup database di `/var/lib/maintenance`;
-- membuat `/opt/maintenance/.env` dengan secret acak dan permission terbatas;
+- menyalin kode dan skrip installer ke `/srv/maintenance`;
+- menyimpan `.env` di `/srv/maintenance/.env`, serta SQLite, file upload, dan backup database di `/srv/maintenance/data/`;
 - menjalankan migrasi, mengumpulkan static files, memasang Nginx dan service systemd;
 - menguji konfigurasi Nginx serta melakukan probe HTTP/HTTPS ke halaman maintenance.
 
@@ -40,13 +39,14 @@ Domain tidak perlu diketik ulang: daftar `domain` dan `aliases` di database dipa
 
 ## Hasil instalasi
 
-- Project: `/opt/maintenance`
-- Konfigurasi project: `/opt/maintenance/.env`
-- SQLite dan media persisten: `/var/lib/maintenance/`
-- Nginx: `/etc/nginx/sites-available/maintenance-project`
-- Service: `maintenance.service`
+- Project dan installer: `/srv/maintenance/` (installer ada di `/srv/maintenance/deploy/install_ubuntu.sh`)
+- Konfigurasi project: `/srv/maintenance/.env`
+- SQLite, media, dan backup database: `/srv/maintenance/data/`
+- Static files: `/srv/maintenance/staticfiles/`
+- Konfigurasi aktif Nginx: `/etc/nginx/sites-available/maintenance-project`
+- Konfigurasi aktif systemd: `/etc/systemd/system/maintenance.service`
 
-File `.env` berisi secret dan tidak disalin dari workstation saat deploy. Installer mempertahankan `.env` dan data server pada deploy ulang, serta membuat backup SQLite sebelum migrasi.
+File `.env` berisi secret dan tidak disalin dari workstation saat deploy. File konfigurasi aktif Nginx dan systemd tetap berada di `/etc` sesuai standar Ubuntu; template sumbernya ada di `/srv/maintenance/deploy/`. Installer mempertahankan `.env` dan data server pada deploy ulang, serta membuat backup SQLite sebelum migrasi.
 
 ## Pemeriksaan dan log
 
@@ -58,6 +58,6 @@ sudo nginx -t
 
 ## Mengubah HTTPS setelah instalasi
 
-Jalankan kembali installer dan masukkan path sertifikat serta private key. Ia akan memperbarui blok TLS Nginx dan menguji HTTPS. Untuk mengubah pilihan redirect, jawab prompt **Alihkan HTTP ke HTTPS?**. Periksa nilai `DJANGO_SECURE_SSL_REDIRECT` dan `DJANGO_SECURE_COOKIES` di `/opt/maintenance/.env` jika mengubah konfigurasi secara manual.
+Jalankan kembali installer dan masukkan path sertifikat serta private key. Ia akan memperbarui blok TLS Nginx dan menguji HTTPS. Untuk mengubah pilihan redirect, jawab prompt **Alihkan HTTP ke HTTPS?**. Periksa nilai `DJANGO_SECURE_SSL_REDIRECT` dan `DJANGO_SECURE_COOKIES` di `/srv/maintenance/.env` jika mengubah konfigurasi secara manual.
 
 Installer tidak mengganti konfigurasi Nginx lain yang tidak dibuat olehnya; jika nama file site yang dipakai sudah dimiliki konfigurasi lain, installer berhenti agar konfigurasi lama tidak tertimpa.

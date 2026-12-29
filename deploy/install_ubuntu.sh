@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-readonly APP_DIR="/opt/maintenance"
-readonly DATA_DIR="/var/lib/maintenance"
+readonly APP_DIR="/srv/maintenance"
+readonly DATA_DIR="${APP_DIR}/data"
+readonly LEGACY_APP_DIR="/opt/maintenance"
+readonly LEGACY_DATA_DIR="/var/lib/maintenance"
 readonly SERVICE_USER="maintenance"
 readonly ENV_FILE="${APP_DIR}/.env"
+readonly LEGACY_ENV_FILE="${LEGACY_APP_DIR}/.env"
 readonly SERVICE_FILE="/etc/systemd/system/maintenance.service"
 readonly NGINX_AVAILABLE="/etc/nginx/sites-available/maintenance-project"
 readonly NGINX_ENABLED="/etc/nginx/sites-enabled/maintenance-project"
@@ -19,8 +22,12 @@ fail() {
 
 read_env_value() {
     local key="$1"
-    if [[ -f "${ENV_FILE}" ]]; then
-        awk -F= -v key="${key}" '$1 == key { sub(/^[^=]*=/, ""); print; exit }' "${ENV_FILE}"
+    local env_path="${ENV_FILE}"
+    if [[ ! -f "${env_path}" && -f "${LEGACY_ENV_FILE}" ]]; then
+        env_path="${LEGACY_ENV_FILE}"
+    fi
+    if [[ -f "${env_path}" ]]; then
+        awk -F= -v key="${key}" '$1 == key { sub(/^[^=]*=/, ""); print; exit }' "${env_path}"
     fi
 }
 
@@ -144,6 +151,7 @@ if [[ "${SOURCE_DIR}" != "${APP_DIR}" ]]; then
         --exclude='__pycache__/' \
         --exclude='*.py[cod]' \
         --exclude='db.sqlite3' \
+        --exclude='data/' \
         --exclude='media/' \
         --exclude='staticfiles/' \
         "${SOURCE_DIR}/" "${APP_DIR}/"
@@ -154,6 +162,8 @@ fi
 printf '[3/9] Membuat user service dan folder data persisten...\n'
 if ! id -u "${SERVICE_USER}" >/dev/null 2>&1; then
     useradd --system --home-dir "${DATA_DIR}" --shell /usr/sbin/nologin "${SERVICE_USER}"
+else
+    usermod --home "${DATA_DIR}" "${SERVICE_USER}"
 fi
 if systemctl is-active --quiet maintenance.service; then
     systemctl stop maintenance.service
@@ -161,11 +171,25 @@ fi
 install -d -o "${SERVICE_USER}" -g "${SERVICE_USER}" -m 0750 \
     "${DATA_DIR}" "${DATA_DIR}/media" "${APP_DIR}/staticfiles"
 
-if [[ ! -f "${DATA_DIR}/db.sqlite3" && -f "${SOURCE_DIR}/db.sqlite3" ]]; then
-    install -o "${SERVICE_USER}" -g "${SERVICE_USER}" -m 0640 \
-        "${SOURCE_DIR}/db.sqlite3" "${DATA_DIR}/db.sqlite3"
+if [[ ! -f "${ENV_FILE}" && -f "${LEGACY_ENV_FILE}" ]]; then
+    install -o root -g "${SERVICE_USER}" -m 0640 \
+        "${LEGACY_ENV_FILE}" "${ENV_FILE}"
 fi
+
+if [[ ! -f "${DATA_DIR}/db.sqlite3" ]]; then
+    if [[ -f "${LEGACY_DATA_DIR}/db.sqlite3" ]]; then
+        install -o "${SERVICE_USER}" -g "${SERVICE_USER}" -m 0640 \
+            "${LEGACY_DATA_DIR}/db.sqlite3" "${DATA_DIR}/db.sqlite3"
+    elif [[ -f "${SOURCE_DIR}/db.sqlite3" ]]; then
+        install -o "${SERVICE_USER}" -g "${SERVICE_USER}" -m 0640 \
+            "${SOURCE_DIR}/db.sqlite3" "${DATA_DIR}/db.sqlite3"
+    fi
+fi
+
 if [[ ! -e "${DATA_DIR}/.media-initialized" ]]; then
+    if [[ -d "${LEGACY_DATA_DIR}/media" ]]; then
+        cp -an "${LEGACY_DATA_DIR}/media/." "${DATA_DIR}/media/"
+    fi
     if [[ -d "${SOURCE_DIR}/media" ]]; then
         cp -an "${SOURCE_DIR}/media/." "${DATA_DIR}/media/"
     fi
@@ -206,6 +230,8 @@ fi
 
 chown -R root:"${SERVICE_USER}" "${APP_DIR}"
 chmod -R u=rwX,g=rX,o=rX "${APP_DIR}"
+chown -R "${SERVICE_USER}:${SERVICE_USER}" "${DATA_DIR}"
+chmod -R u=rwX,go= "${DATA_DIR}"
 chown "root:${SERVICE_USER}" "${ENV_FILE}"
 chmod 0640 "${ENV_FILE}"
 chown "${SERVICE_USER}:${SERVICE_USER}" "${APP_DIR}/staticfiles"

@@ -7,9 +7,9 @@ After=network.target
 Type=simple
 User=maintenance
 Group=maintenance
-WorkingDirectory=/opt/maintenance
-EnvironmentFile=/opt/maintenance/.env
-ExecStart=/opt/maintenance/.venv/bin/gunicorn --workers 3 --bind 127.0.0.1:8000 --access-logfile - --error-logfile - maintenance.wsgi:application
+WorkingDirectory=/srv/maintenance
+EnvironmentFile=/srv/maintenance/.env
+ExecStart=/srv/maintenance/.venv/bin/gunicorn --workers 3 --bind 127.0.0.1:8000 --access-logfile - --error-logfile - maintenance.wsgi:application
 Restart=on-failure
 RestartSec=5
 UMask=0027
@@ -17,7 +17,7 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=/var/lib/maintenance
+ReadWritePaths=/srv/maintenance/data /srv/maintenance/staticfiles
 
 [Install]
 WantedBy=multi-user.target
