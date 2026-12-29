@@ -4,118 +4,64 @@
 {% block extrastyle %}
 {{ block.super }}
 <style>
-  body.login {
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-    background:
-      radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.25), transparent 45%),
-      radial-gradient(circle at 85% 80%, rgba(99, 102, 241, 0.22), transparent 45%),
-      #f1f5f9 !important;
-  }
-
-  body.login #header {
-    display: none;
-  }
-
-  body.login #container {
-    background: transparent !important;
-    border: none !important;
-    width: 100% !important;
-    max-width: 420px !important;
-    margin: auto !important;
-    padding: 20px !important;
-    box-shadow: none !important;
-  }
-
-  body.login #content {
-    padding: 32px 28px !important;
-    background: rgba(255, 255, 255, 0.92) !important;
-    backdrop-filter: blur(16px);
-    border: 1px solid #e2e8f0;
-    border-radius: 22px;
-    box-shadow: 0 24px 60px -18px rgba(15, 23, 42, 0.14);
-  }
-
-  .login-brand-header {
-    text-align: center;
-    margin-bottom: 22px;
-  }
-
-  .login-brand-icon {
-    width: 52px;
-    height: 52px;
-    margin: 0 auto 12px;
-    border-radius: 14px;
-    display: grid;
-    place-items: center;
-    background: linear-gradient(135deg, #0284c7, #4f46e5);
-    color: #ffffff;
-    font-weight: 800;
-    font-size: 18px;
-    box-shadow: 0 10px 24px -6px rgba(2, 132, 199, 0.45);
-  }
-
-  .login-brand-header h2 {
-    margin: 0 0 4px;
-    font-size: 1.25rem;
-    font-weight: 800;
-    color: #0f172a;
-    letter-spacing: -0.02em;
-  }
-
-  .login-brand-header p {
-    margin: 0;
-    font-size: 13px;
-    color: #64748b;
-  }
-
-  body.login .form-row {
-    padding: 0 0 14px 0 !important;
-    border: none !important;
-  }
-
-  body.login .form-row label {
-    display: block;
-    font-size: 12.5px;
-    font-weight: 600;
-    color: #334155;
-    margin-bottom: 6px;
-  }
-
-  body.login .form-row input {
-    width: 100% !important;
-    box-sizing: border-box;
-    padding: 10px 12px !important;
-  }
-
-  body.login .submit-row {
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    padding: 8px 0 0 0 !important;
-    margin: 0 !important;
-    text-align: center;
-  }
-
-  body.login .submit-row input {
-    width: 100%;
-    padding: 11px 16px !important;
-    font-size: 14px !important;
-    background: linear-gradient(135deg, #0284c7, #4f46e5) !important;
-    color: #ffffff !important;
-    box-shadow: 0 10px 22px -6px rgba(2, 132, 199, 0.45) !important;
-  }
-
-  @media (max-width: 480px) {
-    body.login #container {
-      padding: 12px !important;
-    }
-    body.login #content {
-      padding: 24px 18px !important;
-      border-radius: 18px;
-    }
-  }
+  :root { --auth-bg:#f4f5f7; --auth-panel:#ffffff; --auth-input:#f7f8fa; --auth-hover:#eef0f3; --auth-line:rgba(15,23,42,.09); --auth-strong:rgba(15,23,42,.18); --auth-focus:#18181b; --auth-text:#18181b; --auth-secondary:#52525b; --auth-muted:#71717a; --auth-error:#dc2626; }
+  body.login { min-height:100vh; min-height:100svh; margin:0; background:var(--auth-bg)!important; color:var(--auth-text); font-feature-settings:"cv02","cv03","cv04","cv11"; }
+  body.login #header { display:none; }
+  body.login #container { width:100%!important; max-width:none!important; min-height:100vh; min-height:100svh; margin:0!important; padding:0!important; background:var(--auth-bg)!important; box-shadow:none!important; }
+  body.login #content { min-height:100vh; min-height:100svh; display:grid; grid-template-columns:minmax(0,3fr) minmax(410px,2fr); padding:0!important; background:var(--auth-bg)!important; }
+  body.login #content > .titles-and-tools, body.login #content > .clear { display:none!important; }
+  .auth-canvas { position:relative; display:flex; flex-direction:column; justify-content:space-between; min-height:100vh; padding:42px 5.5vw 48px; overflow:hidden; border-right:1px solid var(--auth-line); background:radial-gradient(circle,rgba(24,24,27,.12) 1px,transparent 1.2px) 0 0/24px 24px, #f1f2f4; }
+  .auth-canvas::before { content:""; position:absolute; inset:0; pointer-events:none; background:radial-gradient(circle 350px at var(--mouse-x, 28%) var(--mouse-y, 45%),rgba(24,24,27,.055),transparent 72%); }
+  .auth-system, .auth-editorial { position:relative; z-index:1; }
+  .auth-system { display:flex; align-items:center; gap:14px; }
+  .auth-mark { display:grid; place-items:center; flex:0 0 190px; width:190px; height:64px; overflow:hidden; border:0; border-radius:0; background:transparent; }
+  .auth-mark img { display:block; width:190px; height:auto; object-fit:contain; }
+  .auth-system-name { color:var(--auth-text); font-size:13px; font-weight:600; letter-spacing:.01em; }
+  .auth-status { display:block; margin-top:5px; color:var(--auth-secondary); font:10px/1.4 "Cascadia Code",Consolas,monospace; letter-spacing:.055em; }
+  .auth-status::before { content:""; display:inline-block; width:6px; height:6px; margin:0 7px 1px 0; border-radius:50%; background:#10b981; }
+  .auth-editorial { max-width:620px; padding-left:20px; border-left:1px solid rgba(255,255,255,.26); }
+  .auth-kicker { margin:0 0 16px; color:var(--auth-muted); font:10px/1.4 "Cascadia Code",Consolas,monospace; letter-spacing:.12em; text-transform:uppercase; }
+  .auth-editorial h1 { max-width:570px; margin:0; color:var(--auth-text); font-size:clamp(30px,3.25vw,48px); font-weight:550; line-height:1.1; letter-spacing:-.055em; }
+  .auth-editorial p { margin:18px 0 0; color:var(--auth-secondary); font-size:14px; line-height:1.7; }
+  .auth-version { position:relative; z-index:1; color:var(--auth-muted); font:10px "Cascadia Code",Consolas,monospace; letter-spacing:.04em; }
+  .auth-chamber { display:flex; flex-direction:column; justify-content:center; align-items:center; min-height:100vh; padding:48px 36px; background:var(--auth-panel); }
+  .auth-form-wrap { width:min(100%,360px); }
+  .login-brand-header { margin:0 0 34px; text-align:left; }
+  .login-brand-icon { display:grid; place-items:center; width:190px; height:64px; margin:0 0 22px; overflow:hidden; border:0; border-radius:0; background:transparent; }
+  .login-brand-icon img { display:block; width:190px; height:auto; object-fit:contain; }
+  .login-brand-header h2 { margin:0; color:var(--auth-text); font-size:20px; font-weight:600; line-height:1.3; letter-spacing:-.025em; }
+  .login-brand-header p { margin:7px 0 0; color:var(--auth-secondary); font-size:12px; }
+  body.login .form-row { margin:0 0 16px!important; padding:0!important; border:0!important; }
+  body.login .form-row label { display:block; margin:0 0 7px; color:var(--auth-secondary); font-size:12px; font-weight:500; letter-spacing:.01em; }
+  body.login .form-row input:not([type=hidden]) { box-sizing:border-box; width:100%!important; min-height:44px; padding:0 13px!important; border:1px solid var(--auth-line)!important; border-radius:7px!important; outline:0; background:var(--auth-input)!important; color:var(--auth-text)!important; font-size:13px; transition:background 150ms ease,border-color 150ms ease,transform 150ms ease; }
+  body.login .form-row input:not([type=hidden]):hover { background:var(--auth-hover)!important; border-color:var(--auth-strong)!important; }
+  body.login .form-row input:not([type=hidden]):focus { border-color:var(--auth-focus)!important; box-shadow:0 0 0 1px rgba(226,232,240,.14)!important; }
+  body.login .form-row input[aria-invalid=true] { border-color:var(--auth-error)!important; }
+  body.login .submit-row { margin:22px 0 0!important; padding:0!important; border:0!important; background:transparent!important; box-shadow:none!important; }
+  .auth-submit { display:grid!important; grid-template-areas:"stack"; place-items:center; width:100%; min-height:44px; padding:0 14px!important; border:1px solid #18181b!important; border-radius:7px!important; background:#18181b!important; color:#fafafa!important; font-size:13px!important; font-weight:600!important; cursor:pointer; transition:transform 140ms cubic-bezier(.2,.8,.2,1),background 150ms ease; }
+  .auth-submit:hover { background:#303036!important; }
+  .auth-submit:active { transform:scale(.985); }
+  .auth-submit-label { grid-area:stack; transition:opacity 120ms ease,transform 120ms ease; }
+  .auth-submit-arrow { display:inline-block; margin-left:8px; transition:transform 200ms cubic-bezier(.34,1.56,.64,1); }
+  .auth-submit:hover .auth-submit-arrow { transform:translateX(4px); }
+  .auth-submit-spinner { grid-area:stack; width:15px; height:15px; border:1.5px solid rgba(250,250,250,.25); border-top-color:#fafafa; border-radius:50%; opacity:0; transform:translateY(8px); animation:auth-spin .7s linear infinite; }
+  .auth-submit.is-loading .auth-submit-label { opacity:0; transform:translateY(-8px); }
+  .auth-submit.is-loading .auth-submit-spinner { opacity:1; transform:translateY(0); }
+  @keyframes auth-spin { to { rotate:360deg; } }
+  .auth-divider { display:flex; align-items:center; gap:12px; margin:24px 0 0; color:var(--auth-muted); font:9px "Cascadia Code",Consolas,monospace; text-transform:uppercase; letter-spacing:.08em; }
+  .auth-divider::before,.auth-divider::after { content:""; height:1px; flex:1; background:var(--auth-line); }
+  .auth-footnote { margin:28px 0 0; color:var(--auth-muted); font:10px/1.6 "Cascadia Code",Consolas,monospace; text-align:center; }
+  body.login .password-reset-link { margin:1px 0 0!important; font-size:11px!important; }
+  body.login .password-reset-link a { color:var(--auth-secondary)!important; text-decoration:none; }
+  body.login .password-reset-link a:hover { color:var(--auth-text)!important; }
+  body.login .errornote { margin:0 0 18px; padding:10px 12px; border:1px solid rgba(239,68,68,.28); border-radius:7px; background:rgba(239,68,68,.07); color:#fca5a5; font-size:12px; animation:auth-shake 320ms cubic-bezier(.36,.07,.19,.97); }
+  @keyframes auth-shake { 20%{transform:translateX(-5px)} 40%{transform:translateX(5px)} 60%{transform:translateX(-3px)} 80%{transform:translateX(3px)} }
+  .auth-enter { opacity:0; transform:translateY(8px); animation:auth-enter 380ms cubic-bezier(.22,1,.36,1) forwards; }
+  .auth-enter:nth-child(2){animation-delay:45ms}.auth-enter:nth-child(3){animation-delay:90ms}.auth-enter:nth-child(4){animation-delay:135ms}
+  @keyframes auth-enter { to { opacity:1; transform:translateY(0); } }
+  @media(max-width:850px) { body.login #content { grid-template-columns:minmax(0,1fr) minmax(360px, .9fr); } .auth-canvas { padding-left:38px; padding-right:32px; } .auth-editorial h1 { font-size:34px; } }
+  @media(max-width:640px) { body.login #content { display:block; } .auth-canvas { display:none; } .auth-chamber { min-height:100vh; min-height:100svh; padding:36px 24px; } .login-brand-header { margin-bottom:28px; } }
+  @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; scroll-behavior:auto!important; transition-duration:.01ms!important; } }
 </style>
 {% endblock %}
 
@@ -127,52 +73,65 @@
 {% block breadcrumbs %}{% endblock %}
 
 {% block content %}
-<div class="login-brand-header">
-  <div class="login-brand-icon">BK</div>
-  <h2>BKPSDM Maintenance</h2>
-  <p>Masuk ke panel kontrol administrator</p>
-</div>
-
-{% if form.errors and not form.non_field_errors %}
-<p class="errornote">
-  {% blocktranslate count counter=form.errors.items|length %}Please correct the error below.{% plural %}Please correct the errors below.{% endblocktranslate %}
-</p>
-{% endif %}
-
-{% if form.non_field_errors %}
-{% for error in form.non_field_errors %}
-<p class="errornote">{{ error }}</p>
-{% endfor %}
-{% endif %}
-
-<div id="content-main">
-  {% if user.is_authenticated %}
-  <p class="errornote">
-    {% blocktranslate trimmed %}
-      You are authenticated as {{ username }}, but are not authorized to access this page.
-    {% endblocktranslate %}
-  </p>
-  {% endif %}
-
-  <form action="{{ app_path }}" method="post" id="login-form">{% csrf_token %}
-    <div class="form-row">
-      {{ form.username.errors }}
-      {{ form.username.label_tag }} {{ form.username }}
+<section class="auth-canvas" aria-label="Informasi sistem">
+  <div class="auth-system">
+    <span class="auth-mark"><img src="/__media__/branding/logos/LOGO_BKPSDM_baru.png" alt="Logo BKPSDM"></span>
+    <div><div class="auth-system-name">BKPSDM Maintenance</div><span class="auth-status">SYSTEM OPERATIONAL · v2.4</span></div>
+  </div>
+  <div class="auth-editorial">
+    <p class="auth-kicker">Portal administrasi</p>
+    <h1>Kontrol layanan,<br>tetap presisi.</h1>
+    <p>Kelola informasi pemeliharaan dan konfigurasi layanan dalam satu workspace.</p>
+  </div>
+  <div class="auth-version">BKPSDM · ACCESS CONTROL</div>
+</section>
+<section class="auth-chamber" aria-label="Autentikasi">
+  <div class="auth-form-wrap">
+    <div class="login-brand-header auth-enter">
+      <div class="login-brand-icon"><img src="/__media__/branding/logos/LOGO_BKPSDM_baru.png" alt="Logo BKPSDM"></div>
+      <h2>Otentikasi Sistem</h2>
+      <p>Masuk ke workspace administrator</p>
     </div>
-    <div class="form-row">
-      {{ form.password.errors }}
-      {{ form.password.label_tag }} {{ form.password }}
-      <input type="hidden" name="next" value="{{ next }}">
+    {% if form.errors and not form.non_field_errors %}<p class="errornote">{% blocktranslate count counter=form.errors.items|length %}Please correct the error below.{% plural %}Please correct the errors below.{% endblocktranslate %}</p>{% endif %}
+    {% if form.non_field_errors %}{% for error in form.non_field_errors %}<p class="errornote">{{ error }}</p>{% endfor %}{% endif %}
+    <div id="content-main" class="auth-enter">
+      {% if user.is_authenticated %}<p class="errornote">{% blocktranslate trimmed %}You are authenticated as {{ username }}, but are not authorized to access this page.{% endblocktranslate %}</p>{% endif %}
+      <form action="{{ app_path }}" method="post" id="login-form">{% csrf_token %}
+        <div class="form-row">{{ form.username.errors }}{{ form.username.label_tag }}{{ form.username }}</div>
+        <div class="form-row">{{ form.password.errors }}{{ form.password.label_tag }}{{ form.password }}<input type="hidden" name="next" value="{{ next }}"></div>
+        {% url 'admin_password_reset' as password_reset_url %}
+        {% if password_reset_url %}<div class="password-reset-link"><a href="{{ password_reset_url }}">{% translate 'Forgotten your password or username?' %}</a></div>{% endif %}
+        <div class="submit-row"><button class="auth-submit" type="submit"><span class="auth-submit-label">Masuk<span class="auth-submit-arrow" aria-hidden="true">→</span></span><span class="auth-submit-spinner" aria-hidden="true"></span></button></div>
+      </form>
+      <div class="auth-divider">akses terbatas</div>
+      <p class="auth-footnote">KONEKSI TERENKRIPSI · HAK AKSES ADMINISTRATOR</p>
     </div>
-    {% url 'admin_password_reset' as password_reset_url %}
-    {% if password_reset_url %}
-    <div class="password-reset-link" style="margin-bottom:12px;font-size:12.5px;">
-      <a href="{{ password_reset_url }}">{% translate 'Forgotten your password or username?' %}</a>
-    </div>
-    {% endif %}
-    <div class="submit-row">
-      <input type="submit" value="{% translate 'Log in' %}">
-    </div>
-  </form>
-</div>
+  </div>
+</section>
+<script>
+  (() => {
+    const canvas = document.querySelector('.auth-canvas');
+    if (canvas && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      let frame = 0;
+      canvas.addEventListener('pointermove', (event) => {
+        if (frame) cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => {
+          const bounds = canvas.getBoundingClientRect();
+          canvas.style.setProperty('--mouse-x', `${event.clientX - bounds.left}px`);
+          canvas.style.setProperty('--mouse-y', `${event.clientY - bounds.top}px`);
+          frame = 0;
+        });
+      }, { passive: true });
+    }
+    const form = document.querySelector('#login-form');
+    const button = form?.querySelector('.auth-submit');
+    form?.addEventListener('submit', () => { if (button) { button.classList.add('is-loading'); button.disabled = true; } });
+    const password = document.querySelector('#id_password');
+    password?.addEventListener('keydown', (event) => {
+      const caps = event.getModifierState?.('CapsLock');
+      password.dataset.caps = caps ? 'on' : 'off';
+      password.title = caps ? 'Caps Lock aktif' : '';
+    });
+  })();
+</script>
 {% endblock %}
